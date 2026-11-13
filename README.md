@@ -54,17 +54,14 @@ Lo script:
 ### Patch dei sorgenti di PoB
 
 Il PoB Community usa un fork di LuaJIT che supporta operatori compound (`+=`, `..=`).
-Con il LuaJIT standard questi causano errori di sintassi. Lo script `setup.ps1` clona i sorgenti
-così come sono; se il selftest segnala errori di parsing Lua, correggi manualmente le poche occorrenze:
+Con il LuaJIT standard questi causano errori di sintassi. `setup.ps1` applica automaticamente
+le patch necessarie dopo il clone/pull. Se dopo un aggiornamento di PoB compaiono nuovi errori
+di parsing Lua, la correzione è sempre la stessa:
 
 ```lua
--- Errore:  count += 1          → count = count + 1
--- Errore:  url ..= "/foo"      → url = url .. "/foo"
+-- count += 1          → count = count + 1
+-- url ..= "/foo"      → url = url .. "/foo"
 ```
-
-I file coinvolti (alla data del commit attuale di PoB) sono:
-- `PathOfBuilding/src/Modules/Main.lua` (1 occorrenza di `+=`)
-- `PathOfBuilding/src/Classes/CompareBuySimilar.lua` (2 occorrenze di `..=`)
 
 ### Comandi utili
 

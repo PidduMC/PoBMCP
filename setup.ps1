@@ -17,6 +17,23 @@ if (-not (Test-Path .\PathOfBuilding\src\HeadlessWrapper.lua)) {
     git -C PathOfBuilding pull --ff-only
 }
 
+Write-Host "== 2b. Patch sorgenti PoB (operatori compound non supportati da LuaJIT standard) ==" -ForegroundColor Cyan
+$patches = @(
+    @{ File = "PathOfBuilding\src\Modules\Main.lua";              Old = 'count += 1';                             New = 'count = count + 1' },
+    @{ File = "PathOfBuilding\src\Classes\CompareBuySimilar.lua"; Old = 'url ..= "/" .. encodedLeague';           New = 'url = url .. "/" .. encodedLeague' },
+    @{ File = "PathOfBuilding\src\Classes\CompareBuySimilar.lua"; Old = 'url ..= "/" .. tradeHelpers.B64GzipEncode(queryJson)'; New = 'url = url .. "/" .. tradeHelpers.B64GzipEncode(queryJson)' }
+)
+foreach ($p in $patches) {
+    if (Test-Path $p.File) {
+        $content = Get-Content $p.File -Raw
+        if ($content.Contains($p.Old)) {
+            $content = $content.Replace($p.Old, $p.New)
+            Set-Content $p.File -Value $content -NoNewline
+            Write-Host "  Patchato: $($p.File) ($($p.Old) -> $($p.New))"
+        }
+    }
+}
+
 Write-Host "== 3. LuaJIT ==" -ForegroundColor Cyan
 $lj = Get-Command luajit -ErrorAction SilentlyContinue
 if ($lj) {
@@ -24,9 +41,8 @@ if ($lj) {
 } else {
     Write-Warning @"
 LuaJIT non trovato nel PATH. Serve per calcolare DPS/difese.
-Installalo (64 bit), poi riapri il terminale. Ad esempio:
-  scoop install luajit      (se usi scoop e il pacchetto e' disponibile)
-  oppure scarica/compila luajit.exe e imposta la variabile d'ambiente LUAJIT con il suo percorso
+Installalo (64 bit), poi riapri il terminale:
+  winget install DEVCOM.LuaJIT
 Il resto del server (albero, gemme, codici PoB) funziona anche senza.
 "@
 }
