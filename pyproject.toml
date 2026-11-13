@@ -1,0 +1,13 @@
+[project]
+name = "pobmcp"
+version = "0.1.0"
+description = "Server MCP per Path of Building (Path of Exile 1)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.2",
+]
+
+[tool.uv]
+# progetto "applicazione": uv crea .venv e installa le dipendenze, il codice si usa dalla cartella
+package = false
