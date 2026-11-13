@@ -26,22 +26,51 @@ e il motore di calcolo di Path of Building Community.
 
 ## Installazione (Windows)
 
-Prerequisiti: [uv](https://docs.astral.sh/uv/) e git (Python lo installa uv). Per il calcolo dei numeri serve
-anche **LuaJIT 64 bit** nel PATH (oppure la variabile `LUAJIT` con il percorso di `luajit.exe`).
+### Prerequisiti
+
+| Cosa | Come installare | Note |
+|---|---|---|
+| **[uv](https://docs.astral.sh/uv/)** | `winget install astral-sh.uv` oppure `irm https://astral.sh/uv/install.ps1 \| iex` | Gestisce Python, dipendenze e virtualenv |
+| **git** | `winget install Git.Git` | Per clonare i sorgenti di PoB |
+| **LuaJIT 64 bit** | `winget install DEVCOM.LuaJIT` | Serve solo per il calcolo headless (DPS, EHP...). Il resto funziona senza |
+
+> **Nota su LuaJIT:** dopo l'installazione via winget il percorso
+> `%LOCALAPPDATA%\Programs\LuaJIT\bin` viene aggiunto al PATH utente. Se il server non lo trova
+> (es. sessione aperta prima dell'installazione), viene cercato automaticamente in quel percorso.
+> In alternativa puoi impostare la variabile d'ambiente `LUAJIT` con il percorso completo di `luajit.exe`.
+
+### Setup
 
 ```powershell
 cd F:\PoBMCP
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-Lo script esegue `uv sync` (crea `.venv` e `uv.lock` da `pyproject.toml`), clona i sorgenti di PoB in
-`PathOfBuilding\` (servono per `HeadlessWrapper.lua` e hanno i dati più aggiornati) ed esegue
-`uv run python -m pobmcp.selftest`.
+Lo script:
+1. Esegue `uv sync` (crea `.venv` e `uv.lock` da `pyproject.toml`, installa Python se necessario)
+2. Clona i sorgenti di PoB in `PathOfBuilding\` (servono per `HeadlessWrapper.lua` e hanno i dati più aggiornati)
+3. Esegue `uv run python -m pobmcp.selftest` per verificare che tutto funzioni
 
-Comandi utili:
+### Patch dei sorgenti di PoB
+
+Il PoB Community usa un fork di LuaJIT che supporta operatori compound (`+=`, `..=`).
+Con il LuaJIT standard questi causano errori di sintassi. Lo script `setup.ps1` clona i sorgenti
+così come sono; se il selftest segnala errori di parsing Lua, correggi manualmente le poche occorrenze:
+
+```lua
+-- Errore:  count += 1          → count = count + 1
+-- Errore:  url ..= "/foo"      → url = url .. "/foo"
+```
+
+I file coinvolti (alla data del commit attuale di PoB) sono:
+- `PathOfBuilding/src/Modules/Main.lua` (1 occorrenza di `+=`)
+- `PathOfBuilding/src/Classes/CompareBuySimilar.lua` (2 occorrenze di `..=`)
+
+### Comandi utili
+
 - `uv sync` — crea/aggiorna l'ambiente
 - `uv add <pacchetto>` — aggiunge una dipendenza
-- `uv run python -m pobmcp.selftest` — verifica
+- `uv run python -m pobmcp.selftest` — verifica che tutto funzioni
 - `uv run run_server.py` — avvia il server a mano (stdio)
 
 ### Collegarlo a Claude
@@ -59,7 +88,7 @@ Comandi utili:
 |---|---|
 | `POB_INSTALL` | `%APPDATA%\Path of Building Community` |
 | `POB_SRC` | `F:\PoBMCP\PathOfBuilding\src` |
-| `LUAJIT` | `luajit` |
+| `LUAJIT` | `luajit` (cerca anche in `%LOCALAPPDATA%\Programs\LuaJIT\bin`) |
 | `POB_TREE_VERSION` | ultima versione `3_xx` trovata |
 | `POB_BUILDS` | `Documenti\Path of Building\Builds` |
 
