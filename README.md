@@ -71,13 +71,33 @@ di parsing Lua, la correzione è sempre la stessa:
 - `uv run run_server.py` — avvia il server a mano (stdio)
 
 ### Collegarlo a Claude
-- **Claude Code**: da questa cartella esegui
-  `claude mcp add pob -- uv --directory F:\PoBMCP run run_server.py`
-  oppure copia `mcp.example.json` in `.mcp.json` (configurazione di progetto).
-- **Claude Desktop**: copia il contenuto di `claude_desktop_config.example.json` in
-  `%APPDATA%\Claude\claude_desktop_config.json` e riavvia l'app.
-  Se Claude Desktop non trova `uv`, metti il percorso completo di `uv.exe` in `command`
-  (es. `C:\\Users\\marco\\.local\\bin\\uv.exe`).
+
+#### Claude Code
+
+```bash
+claude mcp add pob -- uv --directory F:\PoBMCP run run_server.py
+```
+
+In alternativa copia `mcp.example.json` in `.mcp.json` nella cartella del progetto.
+I tool saranno disponibili nella prossima conversazione aperta da `F:\PoBMCP`.
+
+#### Claude Desktop
+
+Aggiungi il blocco `mcpServers` in `%APPDATA%\Claude\claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "pob": {
+      "command": "uv",
+      "args": ["--directory", "F:\\PoBMCP", "run", "run_server.py"]
+    }
+  }
+}
+```
+
+Poi riavvia Claude Desktop. Se non trova `uv`, sostituisci `"uv"` con il percorso completo
+(es. `"C:\\Users\\marco\\.local\\bin\\uv.exe"`).
 
 ## Variabili d'ambiente (opzionali)
 
