@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from . import build as B
 from . import calc as C
@@ -16,7 +16,7 @@ from . import codec, config, configopts
 from .gems import get_gems
 from .tree import get_tree
 
-mcp = FastMCP("pob", instructions="""
+mcp = MCPServer("pob", instructions="""
 Strumenti per creare, analizzare e ottimizzare build di Path of Exile 1 con i dati e il motore di calcolo di Path of Building.
 Flusso consigliato:
 1. pob_status per verificare dati e motore di calcolo.
