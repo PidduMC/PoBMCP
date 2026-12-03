@@ -10,7 +10,7 @@ def main():
     print("Cartella dati PoB:", config.data_root())
     print("Versioni albero:", config.tree_versions(), "-> uso", config.default_tree_version())
     t = get_tree()
-    print("Albero: nodi", len(t.N), "| classi", [c["name"] for c in t.classes])
+    print("Albero: nodi", len(t.N), "| classi", [c["name"] for c in t.classes.values()])
     g = get_gems()
     print("Gemme:", len(g.by_id), "| opzioni Configuration:", len(configopts.load()))
     print("Controllo link (Cyclone + Close Combat a mani nude):",
