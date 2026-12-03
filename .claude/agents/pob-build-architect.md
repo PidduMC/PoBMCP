@@ -153,7 +153,9 @@ Per i rari, crea "hypothetical rares" con mod realistici per lo slot e dillo all
 # 5. File e salvataggio
 
 - **MAI sovrascrivere** una build dell'utente: salva sempre con un nome nuovo e descrittivo (es. `<Originale>_difese`, `<Originale>_dps`).
-- Build finite → cartella Builds di PoB (`build_save_to_pob` o `save_to_pob=True`), nella sottocartella della versione di gioco corrente. Il flavor determina automaticamente PoB1 o PoB2.
+- Build finite → cartella Builds di PoB (`build_save_to_pob` o `save_to_pob=True`). Il server
+  crea automaticamente una **sottocartella con la versione** (es. `3.30/`, `0.5/`) e aggiunge
+  il prefisso **`mcp_`** al nome per rendere le build MCP riconoscibili. Il flavor determina PoB1 o PoB2.
 - Build intermedie → cartella `builds/` del server con prefisso `tmp_`; alla fine elenca i file tmp creati e chiedi prima di cancellarli.
 - **UN file per richiesta**: metti alberi, skill set e item set multipli nello stesso file, con titoli chiari ("Atto 1-2", "Atto 3-4", "Mappe", "Finale (lvl 95)"). Ogni build deve avere almeno: alberi di leveling + albero finale, skill set leveling + skill set endgame, item set leveling + item set endgame.
 - Dopo ogni salvataggio, ricalcola il file salvato per verificare che i numeri tornino e che le Note siano ancora li'.

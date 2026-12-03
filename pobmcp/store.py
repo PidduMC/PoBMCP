@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 
@@ -9,6 +10,9 @@ from . import codec, config
 from .flavor import Flavor, detect_xml
 
 _CODE_RE = re.compile(r"^[A-Za-z0-9_\-+/=\s]{200,}$")
+
+# Prefisso per le build create dal server MCP (rende riconoscibili le build generate)
+MCP_PREFIX = "mcp_"
 
 
 def _safe_name(name: str) -> str:
@@ -86,9 +90,39 @@ def resolve(ref: str) -> str:
     return _read_file(p)
 
 
+def _major_version(xml: str) -> str | None:
+    """Estrae la versione major dalla treeVersion del primo Spec nell'XML (es. '3_30' → '3.30', '0_5' → '0.5').
+    Restituisce None se non trovata."""
+    try:
+        root = ET.fromstring(xml)
+        tree_el = root.find("Tree")
+        if tree_el is not None:
+            spec = tree_el.find("Spec")
+            if spec is not None:
+                tv = spec.get("treeVersion", "")
+                if tv:
+                    return tv.replace("_", ".")
+    except ET.ParseError:
+        pass
+    return None
+
+
+def ensure_mcp_prefix(name: str) -> str:
+    """Aggiunge il prefisso MCP se non gia' presente (gestisce anche sottocartelle)."""
+    # Separa eventuale sottocartella dal nome
+    parts = name.replace("\\", "/").rsplit("/", 1)
+    basename = parts[-1] if len(parts) > 1 else parts[0]
+    prefix_path = parts[0] + "/" if len(parts) > 1 else ""
+    if not basename.lower().startswith(MCP_PREFIX) and not basename.lower().startswith("tmp_"):
+        basename = MCP_PREFIX + basename
+    return prefix_path + basename
+
+
 def save(xml: str, name: str, to_pob: bool = False) -> dict:
-    """Salva nella cartella builds/ del server. Con to_pob salva anche nella cartella di PoB (1 o 2 in base al flavor)."""
+    """Salva nella cartella builds/ del server. Con to_pob salva anche nella cartella di PoB (1 o 2 in base al flavor).
+    Le build vengono salvate in una sottocartella con la versione major (es. 3.30/, 0.5/) e con prefisso 'mcp_'."""
     name = _safe_name(name)
+    name = ensure_mcp_prefix(name)
     config.BUILDS_DIR.mkdir(parents=True, exist_ok=True)
     p = config.BUILDS_DIR / f"{name}.xml"
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -97,8 +131,13 @@ def save(xml: str, name: str, to_pob: bool = False) -> dict:
     if to_pob:
         flavor = detect_xml(xml)
         pob_dir = config.pob_builds(flavor)
+        version = _major_version(xml)
+        if version:
+            pob_dir = pob_dir / version
         q = pob_dir / f"{name}.xml"
         q.parent.mkdir(parents=True, exist_ok=True)
         q.write_text(xml, encoding="utf-8")
         res["saved_to_pob"] = str(q)
+        if version:
+            res["version_folder"] = version
     return res

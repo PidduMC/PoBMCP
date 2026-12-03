@@ -86,6 +86,14 @@ Lo script:
 4. Verifica che LuaJIT sia raggiungibile.
 5. Esegue il selftest (`uv run python -m pobmcp.selftest`).
 
+> **Nota importante**: le cartelle `PathOfBuilding\` e `PathOfBuilding2\` clonate dallo script
+> contengono solo i **sorgenti** di PoB (dati dell'albero, gemme, uniche e lo script per il
+> calcolo headless). **Non sono installazioni usabili come app desktop.** Per aprire e visualizzare
+> le build graficamente serve comunque l'app
+> [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding/releases)
+> installata separatamente. Le build create dal server MCP vengono salvate direttamente nella
+> cartella Builds dell'app desktop, così compaiono nella lista delle build.
+
 ### 3. Collegare a Claude
 
 **Claude Code** (da questa cartella):
@@ -148,6 +156,22 @@ Dopo un aggiornamento dei dati dell'albero, svuota la cartella `cache/` per rige
 | `POB2_BUILDS` | `Documenti\Path of Building 2\Builds` |
 
 I dati vengono letti da `POB_SRC` / `POB2_SRC` se esistono, altrimenti dall'installazione di PoB.
+
+## Dove finiscono le build
+
+Quando il server MCP salva una build nella cartella di PoB desktop (`to_pob=True`,
+`build_save_to_pob`, `save_to_pob=True` in `build_create`):
+
+- Viene creata automaticamente una **sottocartella con la versione** del gioco (es. `3.30/`,
+  `0.5/`), ricavata dalla `treeVersion` della build.
+- Il nome del file viene prefissato con **`mcp_`** per rendere le build generate dal server
+  facilmente riconoscibili (es. `mcp_gladiator_sunder.xml`). I file temporanei (`tmp_*`) non
+  ricevono il prefisso.
+
+Esempio: una build PoE 1 con albero 3.30 salvata come "gladiator_sunder" finisce in:
+```
+Documents\Path of Building\Builds\3.30\mcp_gladiator_sunder.xml
+```
 
 ## Riferirsi alle build per nome
 
