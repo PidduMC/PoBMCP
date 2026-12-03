@@ -1,4 +1,4 @@
-# Installazione di PoBMCP con uv.  Da F:\PoBMCP:
+# Installazione di PoBMCP con uv.  Dalla cartella del progetto:
 #   powershell -ExecutionPolicy Bypass -File .\setup.ps1
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -10,28 +10,19 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 uv python install 3.12
 uv sync          # crea .venv e uv.lock con le dipendenze di pyproject.toml
 
-Write-Host "== 2. Sorgenti di Path of Building (per il calcolo headless) ==" -ForegroundColor Cyan
+Write-Host "== 2. Sorgenti di Path of Building — PoE 1 (per il calcolo headless) ==" -ForegroundColor Cyan
 if (-not (Test-Path .\PathOfBuilding\src\HeadlessWrapper.lua)) {
     git clone --depth 1 https://github.com/PathOfBuildingCommunity/PathOfBuilding.git
 } else {
     git -C PathOfBuilding pull --ff-only
 }
 
-Write-Host "== 2b. Patch sorgenti PoB (operatori compound non supportati da LuaJIT standard) ==" -ForegroundColor Cyan
-$patches = @(
-    @{ File = "PathOfBuilding\src\Modules\Main.lua";              Old = 'count += 1';                             New = 'count = count + 1' },
-    @{ File = "PathOfBuilding\src\Classes\CompareBuySimilar.lua"; Old = 'url ..= "/" .. encodedLeague';           New = 'url = url .. "/" .. encodedLeague' },
-    @{ File = "PathOfBuilding\src\Classes\CompareBuySimilar.lua"; Old = 'url ..= "/" .. tradeHelpers.B64GzipEncode(queryJson)'; New = 'url = url .. "/" .. tradeHelpers.B64GzipEncode(queryJson)' }
-)
-foreach ($p in $patches) {
-    if (Test-Path $p.File) {
-        $content = Get-Content $p.File -Raw
-        if ($content.Contains($p.Old)) {
-            $content = $content.Replace($p.Old, $p.New)
-            Set-Content $p.File -Value $content -NoNewline
-            Write-Host "  Patchato: $($p.File) ($($p.Old) -> $($p.New))"
-        }
-    }
+Write-Host "== 2b. Sorgenti di Path of Building — PoE 2 (opzionale) ==" -ForegroundColor Cyan
+if (-not (Test-Path .\PathOfBuilding2\src\HeadlessWrapper.lua)) {
+    Write-Host "Clono PathOfBuilding-PoE2 (branch dev)..."
+    git clone --depth 1 -b dev https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git PathOfBuilding2
+} else {
+    git -C PathOfBuilding2 pull --ff-only
 }
 
 Write-Host "== 3. LuaJIT ==" -ForegroundColor Cyan
@@ -46,6 +37,9 @@ Installalo (64 bit), poi riapri il terminale:
 Il resto del server (albero, gemme, codici PoB) funziona anche senza.
 "@
 }
+
+# Nota: PoB >= 2.68 usa "x += y" (sintassi della sua LuaJIT modificata). lua\compound.lua lo traduce
+# al volo durante il calcolo headless, quindi basta la LuaJIT standard e i sorgenti di PoB restano intatti.
 
 Write-Host "== 4. Verifica ==" -ForegroundColor Cyan
 uv run python -m pobmcp.selftest

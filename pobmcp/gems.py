@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 
 from . import config
+from .flavor import Flavor
 
 COLORS = {1: "rosso (Str)", 2: "verde (Dex)", 3: "blu (Int)", 4: "bianco"}
 OPS = {"AND", "OR", "NOT"}
@@ -46,12 +47,21 @@ def type_expr_match(expr: list[str], types: set[str]) -> bool:
     return any(stack)
 
 
+# PoB2 ha i file delle skill divisi per attributo (act_str.lua, sup_dex.lua, ecc.)
+# ma il formato interno e' lo stesso: skills["X"] = { ... }
+# La regex _block_re funziona anche quando i file sono funzioni che popolano la tabella skills.
+_SKIP_STEMS = {"minion", "spectre"}
+
+
 class GemDB:
-    def __init__(self):
+    def __init__(self, flavor: Flavor = Flavor.POB1):
+        self.flavor = flavor
         self.by_id: dict[str, dict] = {}
-        skills_dir = config.data_root() / "Data" / "Skills"
+        skills_dir = config.data_root(flavor) / "Data" / "Skills"
+        if not skills_dir.is_dir():
+            return
         for f in sorted(skills_dir.glob("*.lua")):
-            if f.stem in ("minion", "spectre"):
+            if f.stem in _SKIP_STEMS:
                 continue
             src = f.read_text(encoding="utf-8")
             for m in _block_re.finditer(src):
@@ -137,6 +147,6 @@ class GemDB:
         return res
 
 
-@lru_cache(maxsize=1)
-def get_gems() -> GemDB:
-    return GemDB()
+@lru_cache(maxsize=2)
+def get_gems(flavor: Flavor = Flavor.POB1) -> GemDB:
+    return GemDB(flavor)

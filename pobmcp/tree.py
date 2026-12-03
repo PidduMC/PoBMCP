@@ -6,35 +6,105 @@ import json
 from functools import lru_cache
 
 from . import config
+from .flavor import Flavor, detect_tree_version
 from .luatable import parse
 
 
 class Tree:
-    def __init__(self, version: str | None = None):
-        self.version = version or config.default_tree_version()
+    def __init__(self, version: str | None = None, flavor: Flavor | None = None):
+        if flavor is None:
+            flavor = detect_tree_version(version) if version else Flavor.POB1
+        self.flavor = flavor
+        self.version = version or config.default_tree_version(flavor)
         self.data = self._load()
         nodes = self.data["nodes"]
         self.N: dict[int, dict] = {int(k): v for k, v in nodes.items() if str(k) != "root"}
+        # Normalizza stats: in PoB2 e' un dict {"1":"...", "2":"..."}, in PoB1 una lista
+        for n in self.N.values():
+            s = n.get("stats")
+            if isinstance(s, dict):
+                n["stats"] = [v for _, v in sorted(s.items(), key=lambda kv: int(kv[0]))]
         self.adj: dict[int, set[int]] = collections.defaultdict(set)
         for nid, n in self.N.items():
-            for o in list(n.get("out", [])) + list(n.get("in", [])):
-                o = int(o)
+            # PoB1: out/in sono liste di id;  PoB2: connections e' un dict/lista di {id: ..., orbit: ...}
+            neighbors: list[int] = []
+            for field in ("out", "in"):
+                raw = n.get(field, [])
+                if isinstance(raw, dict):
+                    neighbors.extend(int(v) for v in raw.values())
+                elif isinstance(raw, list):
+                    neighbors.extend(int(v) for v in raw)
+            conns = n.get("connections", [])
+            if isinstance(conns, dict):
+                neighbors.extend(int(c["id"]) for c in conns.values() if isinstance(c, dict) and "id" in c)
+            elif isinstance(conns, list):
+                neighbors.extend(int(c["id"]) for c in conns if isinstance(c, dict) and "id" in c)
+            for o in neighbors:
                 if o in self.N:
                     self.adj[nid].add(o)
                     self.adj[o].add(nid)
-        self.classes = self.data["classes"]
-        self.class_start = {n["classStartIndex"]: nid for nid, n in self.N.items() if "classStartIndex" in n}
+        self.classes = self._normalize_classes(self.data["classes"], self.flavor)
+        self.class_start = self._build_class_start()
         self.asc_start = {n["ascendancyName"]: nid for nid, n in self.N.items()
                           if n.get("isAscendancyStart") and n.get("ascendancyName")}
         self.points = self.data.get("points", {})
 
+    def _build_class_start(self) -> dict[int, int]:
+        """Mappa classIndex -> nodeId del nodo di partenza.
+        PoB1: i nodi hanno classStartIndex. PoB2: hanno classesStart (dict di nomi classe)."""
+        cs: dict[int, int] = {}
+        # PoB1 style
+        for nid, n in self.N.items():
+            if "classStartIndex" in n:
+                cs[n["classStartIndex"]] = nid
+        if cs:
+            return cs
+        # PoB2 style: classesStart = {"1": "Ranger", "2": "Huntress"}
+        name_to_idx = {c["name"].lower(): cid for cid, c in self.classes.items()}
+        for nid, n in self.N.items():
+            raw = n.get("classesStart")
+            if raw:
+                names = raw.values() if isinstance(raw, dict) else raw
+                for cname in names:
+                    ci = name_to_idx.get(cname.lower())
+                    if ci is not None:
+                        cs[ci] = nid
+        return cs
+
+    @staticmethod
+    def _normalize_classes(raw, flavor: Flavor) -> dict[int, dict]:
+        """Normalizza le classi in un dict {classId: class}.
+        PoB1: classId = indice 0-based della lista.
+        PoB2: classId = integerId (come fa PassiveTree.lua di PoB2)."""
+        def _fix_ascs(c):
+            ascs = c.get("ascendancies", [])
+            if isinstance(ascs, dict):
+                ascs = [v for _, v in sorted(ascs.items(), key=lambda kv: int(kv[0]))]
+                c = {**c, "ascendancies": ascs}
+            return c
+
+        if isinstance(raw, list):
+            return {i: _fix_ascs(c) for i, c in enumerate(raw)}
+        # PoB2: dict con chiavi numeriche stringhe; reindicizza per integerId
+        out: dict[int, dict] = {}
+        for _, c in sorted(raw.items(), key=lambda kv: int(kv[0])):
+            if not isinstance(c, dict):
+                continue
+            c = _fix_ascs(c)
+            cid = c.get("integerId")
+            if cid is not None:
+                out[int(cid)] = c
+            else:
+                out[len(out)] = c
+        return out
+
     # ---------- caricamento con cache ----------
     def _load(self) -> dict:
-        src = config.data_root() / "TreeData" / self.version / "tree.lua"
+        src = config.data_root(self.flavor) / "TreeData" / self.version / "tree.lua"
         if not src.is_file():
             raise FileNotFoundError(f"tree.lua non trovato: {src}")
         config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        cache = config.CACHE_DIR / f"tree_{self.version}_{int(src.stat().st_mtime)}.json"
+        cache = config.CACHE_DIR / f"tree_{self.flavor.value}_{self.version}_{int(src.stat().st_mtime)}.json"
         if cache.is_file():
             return json.loads(cache.read_text(encoding="utf-8"))
         data = parse(src.read_text(encoding="utf-8"))
@@ -43,10 +113,10 @@ class Tree:
 
     # ---------- utilita' ----------
     def class_index(self, class_name: str) -> int:
-        for i, c in enumerate(self.classes):
+        for cid, c in self.classes.items():
             if c["name"].lower() == class_name.lower():
-                return i
-        raise ValueError(f"Classe sconosciuta: {class_name}. Valide: {[c['name'] for c in self.classes]}")
+                return cid
+        raise ValueError(f"Classe sconosciuta: {class_name}. Valide: {[c['name'] for c in self.classes.values()]}")
 
     def ascendancy_index(self, class_name: str, asc_name: str) -> int:
         """Indice 1-based dell'ascendancy nella classe (come ascendClassId di PoB)."""
@@ -62,7 +132,7 @@ class Tree:
         if n.get("isJewelSocket"): return "jewel"
         if n.get("isNotable"): return "notable"
         if n.get("isAscendancyStart"): return "ascendancy-start"
-        if "classStartIndex" in n: return "class-start"
+        if "classStartIndex" in n or "classesStart" in n: return "class-start"
         return "small"
 
     def brief(self, nid: int) -> dict:
@@ -281,6 +351,6 @@ class Tree:
         }
 
 
-@lru_cache(maxsize=4)
-def get_tree(version: str | None = None) -> Tree:
-    return Tree(version)
+@lru_cache(maxsize=8)
+def get_tree(version: str | None = None, flavor: Flavor | None = None) -> Tree:
+    return Tree(version, flavor)

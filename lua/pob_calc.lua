@@ -9,6 +9,13 @@ local f = assert(io.open(xmlPath, "rb"))
 local xmlText = f:read("*a")
 f:close()
 
+-- PoB >= 2.68 usa "x += y" (supportato solo dalla sua LuaJIT): traduzione al volo in Lua standard
+do
+	local here = (debug.getinfo(1, "S").source:match("^@(.*[/\\])")) or "./"
+	local compound = assert(loadfile(here .. "compound.lua"))()
+	compound.install()
+end
+
 dofile("HeadlessWrapper.lua")
 loadBuildFromXML(xmlText, "PoBMCP")
 
@@ -40,6 +47,12 @@ pcall(function()
 	add("mainSkill", ms.activeEffect.grantedEffect.name)
 	if ms.disableReason then add("mainSkillDisabled", ms.disableReason) end
 	if ms.skillPartName then add("mainSkillPart", ms.skillPartName) end
+	local parts = ms.activeEffect.grantedEffect.parts
+	if parts then
+		local names = {}
+		for i, p in ipairs(parts) do names[#names + 1] = i .. "=" .. (p.name or "?") end
+		add("skillParts", table.concat(names, " | "))
+	end
 end)
 pcall(function()
 	add("characterLevel", build.characterLevel)

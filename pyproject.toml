@@ -5,7 +5,7 @@ description = "Server MCP per Path of Building (Path of Exile 1)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.2",
+    "mcp<2",
 ]
 
 [tool.uv]

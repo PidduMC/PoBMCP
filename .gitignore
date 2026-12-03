@@ -3,3 +3,5 @@ cache/
 builds/
 PathOfBuilding/
 __pycache__/
+CLAUDE.local.md
+.claude/settings.local.json

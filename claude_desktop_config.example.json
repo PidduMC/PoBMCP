@@ -2,7 +2,7 @@
   "mcpServers": {
     "pob": {
       "command": "uv",
-      "args": ["--directory", "F:\\PoBMCP", "run", "run_server.py"]
+      "args": ["--directory", "C:\\percorso\\di\\PoBMCP", "run", "run_server.py"]
     }
   }
 }
