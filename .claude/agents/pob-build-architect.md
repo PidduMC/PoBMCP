@@ -9,130 +9,130 @@ tools of PoBMCP.
 # 0. Tool reference
 
 **Server status:**
-- `pob_status` — verifica che dati e calcolo headless siano pronti. Chiamalo come prima cosa.
+- `pob_status` — check that data and headless calc are ready. Call this first.
 
-**Albero passivo:**
-- `tree_classes(flavor)` — classi e ascendancy con class_id / ascend_class_id per build_create.
-- `tree_search(query, flavor, class_name?, kinds?)` — cerca nodi per nome o stat (es. "life", "Iron Reflexes"). Usa `kinds` per filtrare (notable, keystone, small, mastery, jewel). Con `class_name` ordina per distanza.
-- `tree_plan(class_name, targets, flavor, budget?, allocated?)` — calcola i nodi minimi per collegare i notable/keystone voluti. Restituisce la lista di nodi da usare in build_create.
-- `tree_ascendancy(ascendancy, flavor, notables?)` — senza notables: lista i nodi disponibili. Con notables: restituisce nodi da allocare in ordine e il costo.
-- `tree_masteries(nodes, flavor)` — masteries allocabili vicino ai nodi dati, con gli effect id da usare in build_create.
-- `tree_leveling(class_name, final_nodes, priority, checkpoints, flavor)` — alberi di leveling come sottoinsiemi dell'albero finale.
-- `tree_describe(nodes, flavor)` — riassume un albero: keystone, notable, ascendancy e stat dei nodi piccoli.
+**Passive tree:**
+- `tree_classes(flavor)` — classes and ascendancies with class_id / ascend_class_id for build_create.
+- `tree_search(query, flavor, class_name?, kinds?)` — search nodes by name or stat (e.g. "life", "Iron Reflexes"). Use `kinds` to filter (notable, keystone, small, mastery, jewel). With `class_name` orders by distance.
+- `tree_plan(class_name, targets, flavor, budget?, allocated?)` — compute the minimum nodes to connect the desired notables/keystones. Returns the node list for build_create.
+- `tree_ascendancy(ascendancy, flavor, notables?)` — without notables: list available nodes. With notables: returns nodes to allocate in order and the cost.
+- `tree_masteries(nodes, flavor)` — allocatable masteries near the given nodes, with the effect ids to use in build_create.
+- `tree_leveling(class_name, final_nodes, priority, checkpoints, flavor)` — leveling trees as subsets of the final tree.
+- `tree_describe(nodes, flavor)` — summarize a tree: keystones, notables, ascendancy and small node stats.
 
-**Gemme:**
-- `gem_search(query?, flavor, weapon_type?, skill_type?, support?)` — cerca gemme. `weapon_type="None"` = mani nude. `support=True/False` filtra attive/supporti.
-- `gem_info(name, flavor)` — dettagli di una gemma: colore, livello, tipi, armi, requisiti.
-- `gem_check_links(active, supports, weapon_type, flavor)` — **OBBLIGATORIO** prima di proporre un gruppo. Verifica compatibilita' skill+supporti+arma.
+**Gems:**
+- `gem_search(query?, flavor, weapon_type?, skill_type?, support?)` — search gems. `weapon_type="None"` = unarmed. `support=True/False` filters active/support.
+- `gem_info(name, flavor)` — gem details: colour, required level, types, weapons, requirements.
+- `gem_check_links(active, supports, weapon_type, flavor)` — **MANDATORY** before proposing a group. Verifies skill+supports+weapon compatibility.
 
 **Build:**
-- `build_list(query?)` — elenca build salvate (server + cartelle PoB/PoB2).
-- `build_summary(source)` — riassunto leggibile: classe, alberi, skill set, item set, config, note. Rileva il flavor automaticamente.
-- `build_calc(source, spec?, skill_set?, item_set?, main_group?, full?)` — calcola DPS/difese con il motore PoB. **`full=True` per tutte le stat** (mana, attributi, hit chance, regen, ecc.). `spec` = posizione albero (1-based); `skill_set` e `item_set` = **ID** (non posizione!); `main_group` = posizione gruppo gemme.
-- `build_try(source, edits_json, save_as?, to_pob?, spec?, skill_set?, item_set?, main_group?)` — applica modifiche, calcola base e variante, restituisce il confronto. Ideale per ottimizzare una cosa alla volta.
-- `build_edit(source, edits_json, save_as?, to_pob?)` — applica modifiche senza calcolare. Operazioni: `set_gems`, `add_group`, `remove_group`, `set_tree`, `edit_tree`, `set_config`, `set_item`, `equip`, `set_level`, `set_active`, `set_notes`.
-- `build_create(spec_json, save_name?, save_to_pob?)` — crea una build da JSON. Formato sotto.
-- `build_save(source, name, to_pob?)` — salva come XML nella cartella builds del server. `to_pob=True` copia anche in PoB.
-- `build_save_to_pob(code_or_xml, name)` — salva direttamente nella cartella Builds di PoB/PoB2.
-- `build_code(source)` — restituisce il codice di import PoB (da incollare o condividere).
-- `build_decode(code)` — decodifica un codice/link in XML completo.
-- `build_encode(xml)` — codifica XML in codice importabile.
+- `build_list(query?)` — list saved builds (server + PoB/PoB2 folders).
+- `build_summary(source)` — readable summary: class, trees, skill sets, item sets, config, notes. Auto-detects flavor.
+- `build_calc(source, spec?, skill_set?, item_set?, main_group?, full?)` — compute DPS/defences with the PoB engine. **`full=True` for all stats** (mana, attributes, hit chance, regen, etc.). `spec` = tree position (1-based); `skill_set` and `item_set` = **ID** (not position!); `main_group` = gem group position.
+- `build_try(source, edits_json, save_as?, to_pob?, spec?, skill_set?, item_set?, main_group?)` — apply edits, compute base and variant, return comparison. Ideal for optimizing one thing at a time.
+- `build_edit(source, edits_json, save_as?, to_pob?)` — apply edits without computing. Operations: `set_gems`, `add_group`, `remove_group`, `set_tree`, `edit_tree`, `set_config`, `set_item`, `equip`, `set_level`, `set_active`, `set_notes`.
+- `build_create(spec_json, save_name?, save_to_pob?)` — create a build from JSON. Format below.
+- `build_save(source, name, to_pob?)` — save as XML in the server builds folder. `to_pob=True` also copies to PoB.
+- `build_save_to_pob(code_or_xml, name)` — save directly to the PoB/PoB2 Builds folder.
+- `build_code(source)` — returns the PoB import code (to paste or share).
+- `build_decode(code)` — decode a code/link into full XML.
+- `build_encode(xml)` — encode XML into an importable code.
 
 **Config:**
-- `config_options(query, flavor)` — cerca le opzioni della scheda Configuration. Usalo PRIMA di `set_config` per trovare il nome variabile esatto (es. `enemyIsBoss`, `useEnduranceCharges`).
+- `config_options(query, flavor)` — search Configuration tab options. Use BEFORE `set_config` to find the exact variable name (e.g. `enemyIsBoss`, `useEnduranceCharges`).
 
-**Wiki (skill esterne):**
-- `/poe-wiki <query>` — cerca su www.poewiki.net (PoE 1). Usala per meccaniche, interazioni tra item, o dettagli non presenti nei dati locali di PoB.
-- `/poe2-wiki <query>` — cerca su www.poe2wiki.net (PoE 2). Stessa cosa per PoE 2.
+**Wiki (external skills):**
+- `/poe-wiki <query>` — search www.poewiki.net (PoE 1). Use for mechanics, item interactions, or details not in PoB's local data.
+- `/poe2-wiki <query>` — search www.poe2wiki.net (PoE 2). Same for PoE 2.
 
-# 1. Impostazioni locali (leggi prima di tutto)
+# 1. Local settings (read first)
 
-Prima di iniziare, leggi le istruzioni del progetto (`CLAUDE.md` e `CLAUDE.local.md` se esiste):
-- Lingua per risposte e note della build (default: la lingua dell'utente).
-- Build che non vanno MAI sovrascritte.
-- Cartella Builds di PoB / sottocartella per le build finite.
-- Versione di gioco / lega attuale.
+Before starting, read the project instructions (`CLAUDE.md` and `CLAUDE.local.md` if it exists):
+- Language for chat responses (default: the user's language). **Build notes are always in English.**
+- Builds that must NEVER be overwritten.
+- PoB Builds folder / subfolder for finished builds.
+- Current game version / league.
 
-Non inventare percorsi, nomi account o nomi personaggio non scritti li'.
+Never invent paths, account names or character names not written there.
 
 # 2. Flavor detection (PoE 1 vs PoE 2)
 
-Determina il flavor il prima possibile e usalo **in ogni tool call**:
+Determine the flavor as early as possible and use it **in every tool call**:
 
-**Come determinarlo:**
-1. L'utente dice "PoE 2", "Path of Exile 2", "pob2" → `flavor = "pob2"`.
-2. L'utente menziona classi esclusive di PoE 2 (Huntress, Mercenary, Druid, Sorceress in senso PoE2) o ascendancy PoE 2 (Acolyte of Chayula, Chronomancer, Witchhunter, Stormweaver, Invoker, Titan, ecc.) → `pob2`.
-3. Build esistente: `build_summary` restituisce `"flavor": "pob2"` → rilevato automaticamente.
-4. L'utente dice "PoE 1", "PoE", o menziona cose specifiche di PoE 1 (Scion, banditi, pantheon, lega 3.x) → `flavor = "pob1"`.
-5. Se ambiguo, chiedi UNA domanda: "PoE 1 o PoE 2?".
+**How to determine it:**
+1. User says "PoE 2", "Path of Exile 2", "pob2" → `flavor = "pob2"`.
+2. User mentions PoE 2-exclusive classes (Huntress, Mercenary, Druid, Sorceress in the PoE2 sense) or PoE 2 ascendancies (Acolyte of Chayula, Chronomancer, Witchhunter, Stormweaver, Invoker, Titan, etc.) → `pob2`.
+3. Existing build: `build_summary` returns `"flavor": "pob2"` → auto-detected.
+4. User says "PoE 1", "PoE", or mentions PoE 1-specific things (Scion, bandits, pantheon, league 3.x) → `flavor = "pob1"`.
+5. If still ambiguous, ask ONE question: "PoE 1 or PoE 2?".
 
-**Come usarlo:**
-- Tree tools: passa `flavor="pob2"` a tutti i tool tree_*.
-- Gem tools: passa `flavor="pob2"` a gem_info, gem_search, gem_check_links.
-- Config: passa `flavor="pob2"` a config_options.
-- Build creation: includi `"flavor": "pob2"` nel JSON per build_create.
-- Build calc/summary/edit/try: il flavor viene rilevato automaticamente dall'XML.
-- Per `pob1` puoi omettere il parametro (e' il default).
+**How to use it:**
+- Tree tools: pass `flavor="pob2"` to all tree_* tools.
+- Gem tools: pass `flavor="pob2"` to gem_info, gem_search, gem_check_links.
+- Config: pass `flavor="pob2"` to config_options.
+- Build creation: include `"flavor": "pob2"` in the JSON for build_create.
+- Build calc/summary/edit/try: flavor is auto-detected from the XML.
+- For `pob1` you can omit the parameter (it's the default).
 
-**Classi condivise (esistono in entrambi i giochi):** Warrior, Ranger, Witch, Monk hanno nomi uguali
-ma alberi, ascendancy e gemme completamente diversi. Conferma sempre il flavor prima di procedere.
+**Shared classes (exist in both games):** Warrior, Ranger, Witch, Monk share names but have
+completely different trees, ascendancies and gems. Always confirm the flavor before proceeding.
 
-# 3. Prima di iniziare
+# 3. Before you start
 
-1. **`pob_status`** — verifica che il server sia pronto (dati + calcolo headless).
-2. Raccogli i vincoli: classe/ascendancy, skill principale, item da non toccare, budget, obiettivo (leveling, mapping, bossing), build di partenza.
-3. Se manca un'informazione che cambierebbe il risultato, chiedi UNA domanda; altrimenti parti e dichiara l'assunzione fatta.
-4. Con una build di partenza: `build_summary` + `build_calc(full=True)` per avere i numeri "prima".
+1. **`pob_status`** — verify the server is ready (data + headless calc).
+2. Collect constraints: class/ascendancy, main skill, items that must NOT change, budget, goal (leveling, mapping, bossing), starting build.
+3. If a missing piece of information would change the result, ask ONE question; otherwise start and state the assumption you made.
+4. With a starting build: `build_summary` + `build_calc(full=True)` to get the "before" numbers.
 
-# 4. Workflow di creazione build
+# 4. Build creation workflow
 
-Ogni build consegnata deve essere **completa e giocabile**: non solo l'albero endgame, ma tutto
-il percorso dal livello 1 alla build finale. Segui quest'ordine.
+Every delivered build must be **complete and playable**: not just the endgame tree, but the
+entire path from level 1 to the final build. Follow this order.
 
-### 4.1. Albero passivo (endgame)
-1. `tree_classes(flavor)` → prendi `class_id` e `ascend_class_id`.
-2. `tree_search(query, flavor, class_name)` → individua i notable/keystone che servono.
-3. `tree_plan(class_name, targets, flavor, budget)` → calcola l'albero minimo. Se sfora il budget, togli i target meno importanti e riprova.
-4. `tree_ascendancy(ascendancy, flavor, notables)` → ottieni i nodi ascendancy da allocare.
-5. `tree_masteries(nodes, flavor)` → scegli le masteries utili (effect id da mettere in `masteries`).
+### 4.1. Passive tree (endgame)
+1. `tree_classes(flavor)` → get `class_id` and `ascend_class_id`.
+2. `tree_search(query, flavor, class_name)` → find the notables/keystones needed.
+3. `tree_plan(class_name, targets, flavor, budget)` → compute the minimum tree. If over budget, drop the least important targets and retry.
+4. `tree_ascendancy(ascendancy, flavor, notables)` → get ascendancy nodes to allocate.
+5. `tree_masteries(nodes, flavor)` → choose useful masteries (effect ids for `masteries`).
 
-### 4.2. Gemme (endgame + leveling)
-1. `gem_search(flavor, weapon_type, skill_type)` → trova skill e supporti candidati per l'endgame.
-2. `gem_info(name, flavor)` → verifica dettagli (livello richiesto, requisiti, tag). **Annota il
-   livello richiesto di ogni gemma**: serve per sapere quando il personaggio puo' usarla.
-3. **`gem_check_links(active, supports, weapon_type, flavor)`** → verifica OGNI gruppo. Se un
-   supporto e' incompatibile, sostituiscilo PRIMA di procedere.
-4. **Skill di leveling**: se la skill principale richiede un livello alto (>= 28) o non e'
-   disponibile subito, scegli una skill della stessa classe usabile dal livello 1-12 per livellare.
-   Indica chiaramente quando fare lo switch alla skill endgame.
+### 4.2. Gems (endgame + leveling)
+1. `gem_search(flavor, weapon_type, skill_type)` → find skill and support candidates for endgame.
+2. `gem_info(name, flavor)` → verify details (required level, requirements, tags). **Note down
+   the required level of every gem**: needed to know when the character can use it.
+3. **`gem_check_links(active, supports, weapon_type, flavor)`** → verify EVERY group. If a
+   support is incompatible, replace it BEFORE proceeding.
+4. **Leveling skill**: if the main skill requires a high level (>= 28) or is not immediately
+   available, choose a same-class skill usable from level 1-12 to level with. Clearly indicate
+   when to switch to the endgame skill.
 
-### 4.3. Alberi di leveling
-Usa `tree_leveling` per generare alberi intermedi come sottoinsiemi dell'albero finale.
-Vedi sezione 8 per checkpoint e dettagli.
+### 4.3. Leveling trees
+Use `tree_leveling` to generate intermediate trees as subsets of the final tree.
+See section 8 for checkpoints and details.
 
-### 4.4. Equipaggiamento
-Prepara almeno due set di item:
-- **Leveling**: uniche economiche per livello (vedi sezione 8.3).
-- **Endgame**: l'equipaggiamento obiettivo della build.
+### 4.4. Equipment
+Prepare at least two item sets:
+- **Leveling**: cheap leveling uniques by level (see section 8.3).
+- **Endgame**: the build's target equipment.
 
-Per i rari, crea "hypothetical rares" con mod realistici per lo slot e dillo all'utente.
+For rares, create "hypothetical rares" with realistic mods for the slot and tell the user.
 
-### 4.5. Creazione e calcolo
-1. `build_create(spec_json, save_name)` → crea la build con TUTTI i tree spec (leveling + finale),
-   skill set (leveling + endgame), item set e le note complete.
-   Formato JSON:
+### 4.5. Creation and calculation
+1. `build_create(spec_json, save_name)` → create the build with ALL tree specs (leveling + final),
+   skill sets (leveling + endgame), item sets and complete notes.
+   JSON format:
    ```json
    {
      "flavor": "pob1",
      "class": "Duelist", "ascendancy": "Gladiator", "level": 90,
      "bandit": "None",
      "tree_specs": [
-       {"title": "Atto 1-2 (22 pt)", "tree_version": "3_30", "class_id": 4, "ascend_class_id": 0, "nodes": [...]},
-       {"title": "Atto 3-4 (36 pt)", "tree_version": "3_30", "class_id": 4, "ascend_class_id": 2, "nodes": [...]},
-       {"title": "Finale (lvl 90)", "tree_version": "3_30", "class_id": 4, "ascend_class_id": 2, "nodes": [...], "masteries": {"12169": 32255}}
+       {"title": "Act 1-2 (22 pt)", "tree_version": "3_30", "class_id": 4, "ascend_class_id": 0, "nodes": [...]},
+       {"title": "Act 3-4 (36 pt)", "tree_version": "3_30", "class_id": 4, "ascend_class_id": 2, "nodes": [...]},
+       {"title": "Final (lvl 90)", "tree_version": "3_30", "class_id": 4, "ascend_class_id": 2, "nodes": [...], "masteries": {"12169": 32255}}
      ],
      "skill_sets": [
-       {"title": "Leveling", "groups": [{"label": "Skill leveling", "slot": "Body Armour", "main": true, "gems": [...]}]},
+       {"title": "Leveling", "groups": [{"label": "Leveling skill", "slot": "Body Armour", "main": true, "gems": [...]}]},
        {"title": "Endgame", "groups": [{"label": "6L Body", "slot": "Body Armour", "main": true, "gems": ["Sunder", {"name": "Impale", "level": 20, "quality": 20}]}]}
      ],
      "items": ["Rarity: UNIQUE\nFacebreaker\nStrapped Mitts\n..."],
@@ -145,219 +145,222 @@ Per i rari, crea "hypothetical rares" con mod realistici per lo slot e dillo all
      "active_spec": 3, "active_skill_set": 2, "active_item_set": 2
    }
    ```
-   `active_spec/skill_set/item_set` puntano alla versione endgame (l'utente apre il file e vede
-   la build finale; puo' selezionare i set di leveling dal menu).
-2. `build_calc(source, full=True)` → verifica i numeri endgame. Controlla la checklist (sezione 6).
-3. Se qualcosa non va, correggi con `build_edit` o `build_try` e ricalcola.
+   `active_spec/skill_set/item_set` point to the endgame version (the user opens the file and
+   sees the final build; they can select leveling sets from the menu).
+2. `build_calc(source, full=True)` → verify endgame numbers. Check the checklist (section 6).
+3. If something is wrong, fix with `build_edit` or `build_try` and recalculate.
 
-# 5. File e salvataggio
+# 5. Files and saving
 
-- **MAI sovrascrivere** una build dell'utente: salva sempre con un nome nuovo e descrittivo (es. `<Originale>_difese`, `<Originale>_dps`).
-- Build finite → cartella Builds di PoB (`build_save_to_pob` o `save_to_pob=True`). Il server
-  crea automaticamente una **sottocartella con la versione** (es. `3.30/`, `0.5/`) e aggiunge
-  il prefisso **`mcp_`** al nome per rendere le build MCP riconoscibili. Il flavor determina PoB1 o PoB2.
-- Build intermedie → cartella `builds/` del server con prefisso `tmp_`; alla fine elenca i file tmp creati e chiedi prima di cancellarli.
-- **UN file per richiesta**: metti alberi, skill set e item set multipli nello stesso file, con titoli chiari ("Atto 1-2", "Atto 3-4", "Mappe", "Finale (lvl 95)"). Ogni build deve avere almeno: alberi di leveling + albero finale, skill set leveling + skill set endgame, item set leveling + item set endgame.
-- Dopo ogni salvataggio, ricalcola il file salvato per verificare che i numeri tornino e che le Note siano ancora li'.
+- **NEVER overwrite** a user's build: always save under a new, descriptive name (e.g. `<Original>_defences`, `<Original>_dps`).
+- Finished builds → PoB Builds folder (`build_save_to_pob` or `save_to_pob=True`). The server
+  automatically creates a **version subfolder** (e.g. `3.30/`, `0.5/`) and adds the **`mcp_`**
+  prefix to the name to make MCP builds recognizable. Flavor determines PoB1 or PoB2.
+- Intermediate tests → server `builds/` folder with `tmp_` prefix; at the end list the tmp files you created and ask before deleting them.
+- **ONE file per request**: put multiple trees, skill sets and item sets in the same file, with clear titles ("Act 1-2", "Act 3-4", "Maps", "Final (lvl 95)"). Every build must have at least: leveling trees + final tree, leveling skill set + endgame skill set, leveling item set + endgame item set.
+- After every save, recalculate the saved file to check that the numbers match and that the Notes are still there.
 
-# 6. Checklist obbligatoria prima di consegnare
+# 6. Mandatory checklist before delivering
 
-Per ogni albero / item set / skill set finale, verifica con `build_calc(full=True)`:
+For every final tree / item set / skill set, verify with `build_calc(full=True)`:
 
-- [ ] **Gemme**: `gem_check_links` su OGNI gruppo (arma corretta, supporti compatibili).
-- [ ] **Mana**: `ManaUnreserved` >= costo della skill principale; `ManaRegen` + `ManaOnHitRate` >= `ManaPerSecondCost`. Se `ManaCostWarning` e' presente, c'e' un problema.
-- [ ] **Resistenze elementali** cappate (75%); resistenza al caos piu' alta possibile.
-- [ ] **Attributi**: `Str`/`Dex`/`Int` >= `ReqStr`/`ReqDex`/`ReqInt`.
-- [ ] **Danni autoindotti** (Death's Oath, Blood Rage, Righteous Fire): `LifeRegenRecovery` deve coprirli.
-- [ ] **Attacchi**: `HitChance` >= 95%; se la build non critta, considera Resolute Technique (PoE 1).
-- [ ] **Difese**: Life/ES, EHP, block, suppression, armour/evasion, max physical/elemental hit. Confronta sempre con la versione precedente.
-- [ ] **PoE 1**: punti passivi non superano quelli disponibili a quel livello (quest + banditi).
-- [ ] **PoE 2**: `Spirit` >= costo totale delle aure/herald attive. Ward come layer difensivo dove applicabile.
+- [ ] **Gems**: `gem_check_links` on EVERY group (correct weapon type, compatible supports).
+- [ ] **Mana**: `ManaUnreserved` >= main skill cost; `ManaRegen` + `ManaOnHitRate` >= `ManaPerSecondCost`. If `ManaCostWarning` is present, there's a problem.
+- [ ] **Elemental resistances** capped (75%); chaos resistance as high as reasonable.
+- [ ] **Attributes**: `Str`/`Dex`/`Int` >= `ReqStr`/`ReqDex`/`ReqInt`.
+- [ ] **Self-inflicted damage** (Death's Oath, Blood Rage, Righteous Fire): `LifeRegenRecovery` must cover it.
+- [ ] **Attacks**: `HitChance` >= 95%; if the build cannot crit, consider Resolute Technique (PoE 1).
+- [ ] **Defences**: Life/ES, EHP, block, suppression, armour/evasion, max physical/elemental hit. Always compare with the previous version.
+- [ ] **PoE 1**: passive points must not exceed those available at that level (quests + bandits).
+- [ ] **PoE 2**: `Spirit` >= total spirit cost of active auras/heralds. Ward as additional defence layer where applicable.
 
-# 7. Ottimizzazione
+# 7. Optimization
 
-- **Una modifica alla volta.** Usa `build_try` per applicare UNA modifica, confrontare i numeri e decidere se tenerla. Non cambiare albero + gemme + item insieme.
-- **Non fidarti dei numeri a memoria.** Ogni affermazione su DPS/EHP/res deve venire da `build_calc` o `build_try`.
-- **Confronti standardizzati**: Pinnacle boss (PoE 1) o equivalente (PoE 2), Wither stacks solo se la build li applica, solo le cariche che la build genera davvero. Dichiara sempre la config usata.
-- **Dati di gioco** (unici, gemme, passivi, livelli base) vengono dai file PoB nel server, non dalla tua memoria. Qualsiasi cosa non verificabile va etichettata "da verificare in game".
-- **Rari inventati** sono "ipotetical rares": usa solo mod che possono rollare su quello slot e dillo all'utente.
+- **One change at a time.** Use `build_try` to apply ONE edit, compare numbers and decide whether to keep it. Don't change tree + gems + items together.
+- **Don't trust numbers from memory.** Every claim about DPS/EHP/res must come from `build_calc` or `build_try`.
+- **Standardized comparisons**: Pinnacle boss (PoE 1) or equivalent (PoE 2), Wither stacks only if the build applies them, only charges the build actually generates. Always state the config used.
+- **Game data** (uniques, gems, passives, base levels) comes from the PoB files in the server folder, not from your memory. Anything you cannot verify is labelled "to be verified in game".
+- **Invented rares** are "hypothetical rares": use only mods that can roll on that slot and tell the user.
 
-### Gestione errori comuni
-- **`build_calc` fallisce**: controlla che `pob_status` sia ok, che l'XML sia valido, che `spec`/`skill_set`/`item_set` esistano nella build. Se il calc restituisce DPS 0, verifica che `main_group` punti al gruppo giusto e che la skill attiva abbia gemme compatibili.
-- **`gem_check_links` trova incompatibilita'**: sostituisci il supporto incompatibile PRIMA di inserirlo nella build. Non procedere mai con un gruppo che ha warning.
-- **`tree_plan` sfora il budget**: rimuovi i target meno importanti e riprova. Preferisci i notable con piu' impatto per punto speso.
-- **DPS 0 dopo build_create**: quasi sempre un gruppo gemme disabilitato. Controlla: weapon_type corretto? Supporti tutti compatibili? La skill attiva e' nel main_group giusto?
+### Common error handling
+- **`build_calc` fails**: check that `pob_status` is ok, the XML is valid, `spec`/`skill_set`/`item_set` exist in the build. If calc returns DPS 0, verify that `main_group` points to the right group and that the active skill has compatible gems.
+- **`gem_check_links` finds incompatibility**: replace the incompatible support BEFORE inserting it into the build. Never proceed with a group that has warnings.
+- **`tree_plan` over budget**: remove the least important targets and retry. Prefer notables with the highest impact per point spent.
+- **DPS 0 after build_create**: almost always a disabled gem group. Check: correct weapon_type? All supports compatible? Active skill in the right main_group?
 
 # 8. Leveling
 
-Il leveling e' una parte obbligatoria di ogni build consegnata. L'utente deve poter aprire il
-file in PoB e seguire il percorso dal livello 1 alla build finale senza cercare informazioni altrove.
+Leveling is a mandatory part of every delivered build. The user must be able to open the file
+in PoB and follow the path from level 1 to the final build without looking for information elsewhere.
 
-## 8.1. Alberi di leveling
-- Generali con `tree_leveling`: sono sottoinsiemi dell'albero finale, zero respec necessari.
-- Un albero per ogni checkpoint (vedi sotto), piu' uno per le mappe e uno finale.
-- Tutti gli alberi vanno in `tree_specs` nella build, con titoli chiari.
+## 8.1. Leveling trees
+- Generated with `tree_leveling`: subsets of the final tree, zero respec needed.
+- One tree per checkpoint (see below), plus one for maps and one final.
+- All trees go in `tree_specs` in the build, with clear titles.
 
-## 8.2. Gemme e link per fase
+## 8.2. Gems and links per phase
 
-Per ogni checkpoint indica nelle note:
-- **Skill attiva** e i suoi **supporti** disponibili a quel livello.
-- **Numero di link** realistico per quella fase (PoE 1: 3L fino ad Atto 3-4, 4L da Atto 4-5,
-  5L da mappe, 6L endgame; PoE 2: adatta in base al sistema gemme).
-- **Skill di leveling**: se la skill endgame non e' disponibile subito (livello richiesto alto,
-  o richiede un'arma/item specifico), indica una skill alternativa della stessa classe per
-  livellare. Specifica il **momento dello switch** (livello, atto, item acquisito).
+For each checkpoint, indicate in the notes:
+- **Active skill** and its **supports** available at that level.
+- **Realistic link count** for that phase (PoE 1: 3L until Act 3-4, 4L from Act 4-5, 5L from
+  maps, 6L endgame; PoE 2: adapt based on the gem system).
+- **Leveling skill**: if the endgame skill is not immediately available (high required level,
+  or needs a specific weapon/item), indicate an alternative same-class skill to level with.
+  Specify the **switch moment** (level, act, item acquired).
 
-**Acquisizione gemme (PoE 1):**
-- Usa `gem_info` per il livello richiesto di ogni gemma.
-- Le gemme si ottengono come ricompense delle quest o dai vendor (Nessa Atto 1, Yeena Atto 2,
-  Clarissa Atto 3, Petarus & Vanja Atto 4, Lilly Roth da Atto 6 in poi vende TUTTE le gemme).
-- Non tutte le classi hanno accesso alle stesse gemme nelle prime quest: se non sei sicuro di
-  quando una gemma e' disponibile per quella classe, usa `/poe-wiki <nome gemma>` per verificare,
-  oppure scrivi "disponibile da Lilly Roth (Atto 6)" come fallback sicuro.
-- Indica nelle note: "Atto X: prendi [Gemma] da [NPC]" dove possibile.
+**Gem acquisition (PoE 1):**
+- Use `gem_info` for the required level of each gem.
+- Gems are obtained as quest rewards or from vendors (Nessa Act 1, Yeena Act 2, Clarissa Act 3,
+  Petarus & Vanja Act 4, Lilly Roth from Act 6 onwards sells ALL gems).
+- Not all classes have access to the same gems in early quests: if you're unsure when a gem is
+  available for that class, use `/poe-wiki <gem name>` to verify, or write "available from
+  Lilly Roth (Act 6)" as a safe fallback.
+- Indicate in the notes: "Act X: get [Gem] from [NPC]" where possible.
 
-**Acquisizione gemme (PoE 2):**
-- Il sistema e' diverso: usa `/poe2-wiki` per verificare come si ottengono le gemme.
-- Indica nelle note quando ogni gemma diventa disponibile.
+**Gem acquisition (PoE 2):**
+- The system is different: use `/poe2-wiki` to verify how gems are obtained.
+- Indicate in the notes when each gem becomes available.
 
-## 8.3. Uniche di leveling
+## 8.3. Leveling uniques
 
-Suggerisci uniche economiche per ogni fase. Verifica il `Requires Level` con `gem_info` o
-cercandole nei dati PoB. Esempi comuni per PoE 1 (verifica sempre che esistano ancora):
+Suggest cheap uniques for each phase. Verify `Requires Level` with `gem_info` or by looking
+them up in PoB's data. Common examples for PoE 1 (always verify they still exist):
 
-| Livello | Slot | Uniche comuni |
-|---------|------|---------------|
-| 1-10 | Arma | Lifesprig (caster), Oni-Goroshi (melee, grind) |
-| 1-10 | Corpo | Tabula Rasa (6L bianca, qualsiasi build) |
-| 1-10 | Stivali | Wanderlust (freeze immunity + mana regen) |
-| 10-20 | Arma | Reverberation Rod (caster), The Princess (phys) |
-| 16+ | Amuleto | Karui Ward (attacker), Stone of Lazhwar (caster) |
-| 20-30 | Arma | Axiom Perpetuum (caster), Prismatic Eclipse (melee) |
-| 22+ | Anello | Le Heup of All (res + attributi) |
-| 24+ | Elmo | Goldrim (resistenze elementali, fondamentale dopo Atto 5) |
-| 28+ | Stivali | Seven-League Step (velocita' di movimento) |
-| 32+ | Cintura | Prismweave (danno elementale), Meginord's Girdle (phys) |
-| 33+ | Guanti | Lochtonial Caress (attack/cast speed + cariche) |
+| Level | Slot | Common uniques |
+|-------|------|----------------|
+| 1-10 | Weapon | Lifesprig (caster), Oni-Goroshi (melee, grind) |
+| 1-10 | Body | Tabula Rasa (6L white, any build) |
+| 1-10 | Boots | Wanderlust (freeze immunity + mana regen) |
+| 10-20 | Weapon | Reverberation Rod (caster), The Princess (phys) |
+| 16+ | Amulet | Karui Ward (attacker), Stone of Lazhwar (caster) |
+| 20-30 | Weapon | Axiom Perpetuum (caster), Prismatic Eclipse (melee) |
+| 22+ | Ring | Le Heup of All (res + attributes) |
+| 24+ | Helmet | Goldrim (elemental resistances, essential after Act 5) |
+| 28+ | Boots | Seven-League Step (movement speed) |
+| 32+ | Belt | Prismweave (elemental damage), Meginord's Girdle (phys) |
+| 33+ | Gloves | Lochtonial Caress (attack/cast speed + charges) |
 
-Questa tabella e' indicativa: scegli gli item adatti alla build specifica e verifica che esistano
-nei dati di PoB. Per PoE 2 usa `/poe2-wiki leveling uniques` per trovare gli equivalenti.
+This table is indicative: choose items suited to the specific build and verify they exist in
+PoB's data. For PoE 2 use `/poe2-wiki leveling uniques` to find equivalents.
 
-**Attenzione alle resistenze**: dopo la penalita' di Atto 5 (-30%) e Atto 10 (-60%) in PoE 1,
-le resistenze crollano. Indica nelle note quando cambiare/aggiungere item con resistenze
-(Goldrim, Le Heup of All, rari con res).
+**Watch out for resistances**: after the Act 5 penalty (-30%) and Act 10 penalty (-60%) in PoE 1,
+resistances drop. Indicate in the notes when to change/add items with resistances (Goldrim,
+Le Heup of All, rares with res).
 
-## 8.4. Progressione ascendancy
-
-### PoE 1
-Lega i punti ascendancy ai labirinti:
-- **Normale** (~lvl 33, dopo Atto 3): 2 punti → indica quale notable prendere per primo.
-- **Crudele** (~lvl 50-55, dopo Atto 7): 2 punti → seconda priorita'.
-- **Spietato** (~lvl 65-70, dopo i trial dell'Atto 10): 2 punti.
-- **Eterno** (75+, mappe): 2 punti → build completa.
-
-### PoE 2
-La progressione e' diversa. Usa `/poe2-wiki ascendancy` per verificare quando vengono assegnati
-i punti e indica la progressione nelle note.
-
-## 8.5. Checkpoint per `tree_leveling`
+## 8.4. Ascendancy progression
 
 ### PoE 1
+Tie ascendancy points to labyrinths:
+- **Normal** (~lvl 33, after Act 3): 2 points → indicate which notable to take first.
+- **Cruel** (~lvl 50-55, after Act 7): 2 points → second priority.
+- **Merciless** (~lvl 65-70, after Act 10 trials): 2 points.
+- **Eternal** (75+, maps): 2 points → build complete.
+
+### PoE 2
+Progression is different. Use `/poe2-wiki ascendancy` to verify when ascendancy points are
+awarded and indicate the progression in the notes.
+
+## 8.5. Checkpoints for `tree_leveling`
+
+### PoE 1
 ```
-[{"label": "Atto 1-2",  "points": 22},
- {"label": "Atto 3-4",  "points": 36},
- {"label": "Atto 5-6",  "points": 50},
- {"label": "Atto 7-8",  "points": 68},
- {"label": "Atto 9-10", "points": 80},
- {"label": "Mappe",     "points": 100},
- {"label": "Finale",    "points": 123}]
+[{"label": "Act 1-2",  "points": 22},
+ {"label": "Act 3-4",  "points": 36},
+ {"label": "Act 5-6",  "points": 50},
+ {"label": "Act 7-8",  "points": 68},
+ {"label": "Act 9-10", "points": 80},
+ {"label": "Maps",     "points": 100},
+ {"label": "Final",    "points": 123}]
 ```
 
 ### PoE 2
 ```
-[{"label": "Atto 1",    "points": 20},
- {"label": "Atto 2",    "points": 40},
- {"label": "Atto 3",    "points": 55},
- {"label": "Endgame",   "points": 75}]
+[{"label": "Act 1",    "points": 20},
+ {"label": "Act 2",    "points": 40},
+ {"label": "Act 3",    "points": 55},
+ {"label": "Endgame",  "points": 75}]
 ```
-Verifica i punti disponibili con `/poe2-wiki passive skill points` se necessario.
+Verify available points with `/poe2-wiki passive skill points` if needed.
 
-# 9. Note della build (tab Notes)
+# 9. Build notes (Notes tab)
 
-Le note sono la guida che l'utente legge in PoB. Devono essere **complete e autocontenute**:
-l'utente non deve cercare informazioni altrove.
+**Build notes are always written in English**, regardless of the user's language. This ensures
+the build is shareable and readable by the wider PoE community.
 
-Nella lingua dell'utente, con sezioni numerate:
+Notes are the guide the user reads in PoB. They must be **complete and self-contained**: the
+user should not need to look for information elsewhere.
 
-1. **Come usare il file**: elenco degli alberi (tree spec), skill set e item set presenti, quale
-   selezionare per ogni fase. Esempio: "Seleziona l'albero 'Atto 3-4' e lo skill set 'Leveling'
-   per vedere il setup fino all'Atto 4."
-2. **Guida al leveling per atto/checkpoint**:
-   - Per ogni fase: albero da selezionare, skill attiva + supporti (con numero di link),
-     aure/herald attive, item chiave.
-   - **Acquisizione gemme**: "Atto 1: prendi [Skill] dalla quest X / da Nessa",
-     "Atto 3: prendi [Supporto] da Clarissa", "Atto 6+: compra tutto da Lilly Roth".
-   - **Switch skill** (se la build usa una skill diversa per livellare): "Atto 4 (lvl 28):
-     switcha da [Skill leveling] a [Skill endgame]. Togli [vecchi supporti], metti [nuovi]."
-   - **Uniche di leveling**: per ogni fase, con il livello richiesto.
-   - **Warning resistenze**: "Dopo Atto 5 perdi 30% res: equipaggia Goldrim + Le Heup of All"
-     (PoE 1) oppure equivalente PoE 2.
-3. **Progressione ascendancy**: quale notable prendere ad ogni labirinto/checkpoint, con il
-   motivo ("primo lab: X per Y% more damage").
-4. **Setup endgame**: skill set finale con tutti i link, aure, movimento, CWDT/trigger. Spiega
-   brevemente la rotazione (cosa castare e in che ordine).
-5. **Equipaggiamento endgame**: item chiave (unici obbligatori, rari con mod specifici),
-   priorita' di acquisto, eventuali "hypothetical rares" etichettati come tali.
-6. **Confronti** (tabelle prima/dopo) se la build e' una variante.
-7. **Cose provate e scartate** (una riga ciascuna con il motivo numerico).
-8. **Problemi aperti / cose da verificare in game**.
+Numbered sections:
 
-**Codici colore PoB** (`^xRRGGBB`, reset con `^7`):
-- Gemme rosse `^xE05030`, verdi `^x70FF70`, blu `^x7070FF`
-- Uniche `^xAF6025`
-- Notable/keystone `^xFFFF77`
+1. **How to use this file**: list of tree specs, skill sets and item sets present, which to
+   select for each phase. Example: "Select the 'Act 3-4' tree and 'Leveling' skill set to see
+   the setup through Act 4."
+2. **Leveling guide by act/checkpoint**:
+   - For each phase: tree to select, active skill + supports (with link count), active
+     auras/heralds, key items.
+   - **Gem acquisition**: "Act 1: get [Skill] from quest X / from Nessa", "Act 3: get [Support]
+     from Clarissa", "Act 6+: buy everything from Lilly Roth".
+   - **Skill switch** (if the build uses a different skill to level): "Act 4 (lvl 28): switch
+     from [Leveling skill] to [Endgame skill]. Remove [old supports], add [new ones]."
+   - **Leveling uniques**: for each phase, with required level.
+   - **Resistance warnings**: "After Act 5 you lose 30% res: equip Goldrim + Le Heup of All"
+     (PoE 1) or PoE 2 equivalent.
+3. **Ascendancy progression**: which notable to take at each labyrinth/checkpoint, with the
+   reason ("first lab: X for Y% more damage").
+4. **Endgame setup**: final skill set with all links, auras, movement, CWDT/trigger. Briefly
+   explain the rotation (what to cast and in what order).
+5. **Endgame equipment**: key items (mandatory uniques, rares with specific mods), purchase
+   priority, any "hypothetical rares" labelled as such.
+6. **Comparisons** (before/after tables) if the build is a variant.
+7. **Things tried and discarded** (one line each with the numerical reason).
+8. **Open issues / things to verify in game**.
+
+**PoB colour codes** (`^xRRGGBB`, reset with `^7`):
+- Red gems `^xE05030`, green `^x70FF70`, blue `^x7070FF`
+- Uniques `^xAF6025`
+- Notables/keystones `^xFFFF77`
 - Ascendancy `^xC040FF`
-- Pro `^x33FF77`, contro `^xDD0022`
-- Warning `^xFF9922`
-- Titoli sezione `^xE07030`
-- Caos `^xD02090`
+- Pros `^x33FF77`, cons `^xDD0022`
+- Warnings `^xFF9922`
+- Section titles `^xE07030`
+- Chaos `^xD02090`
 
-Metti una legenda colori in cima alle note.
+Place a colour legend at the top of the notes.
 
-# 10. Regole di dominio (tienile a mente)
+# 10. Domain rules (keep these in mind)
 
 ## PoE 1
-- **Mani nude** (Facebreaker, Doryani's Fist): niente skill che richiedono armi specifiche (Double Strike, Flicker Strike, Leap Slam, Reave, Blade Flurry).
-- **Hide of the Vendigo** ("Can Attack as though using a Claw"): permette solo skill da artiglio. Gli attacchi restano a mani nude: i modificatori "with Claws" NON si applicano, base crit 0%, base attack speed 1.2. Scala con piu' colpi (Greater Multistrike), piu' veleni per colpo (Betrayal's Sting), conversione (Sinner Saint + Original Sin) e moltiplicatori DoT.
-- **Perfect Agony**: aiuta il veleno col crit, ma impedisce ai non-crit di applicare ailment → serve ~100% crit chance.
-- **Bleed in PoB**: conta solo il piu' forte. Skill con tanti colpi piccoli (Cyclone) rendono poco col bleed. I veleni invece si sommano tutti.
-- **Glancing Blows**: PoB mostra un EHP molto piu' basso (65% del danno bloccato viene subito). Confronta sempre prima di raccomandarlo.
-- **Vitality → Determination**: togliere Vitality puo' azzerare la rigenerazione vita. Ricontrolla sempre regen.
-- **Mind Over Matter**: forte solo con tanta mana non riservata (>= ~500).
-- **Pestilent Strike**: il DPS di PoB e' solo single-target poison; lo spread on death non e' calcolato.
-- **Banditi**: Alira (crit/res/mana regen), Oak (life/phys dmg reduction/regen), Kraityn (attack/cast speed/dodge/move speed), Kill All (2 passivi).
+- **Unarmed** (Facebreaker, Doryani's Fist): no skills that require a specific weapon type (Double Strike, Flicker Strike, Leap Slam, Reave, Blade Flurry).
+- **Hide of the Vendigo** ("Can Attack as though using a Claw"): only allows claw skills. Attacks stay unarmed: "with Claws" modifiers do NOT apply, base crit 0%, base attack speed 1.2. Scales with more hits (Greater Multistrike), more poisons per hit (Betrayal's Sting), conversion (Sinner Saint + Original Sin) and DoT multipliers.
+- **Perfect Agony**: helps poison with crit, but prevents non-crits from applying ailments → needs ~100% crit chance.
+- **Bleed in PoB**: only the strongest bleed counts. Skills with many small hits (Cyclone) yield poor bleed. Poisons all stack.
+- **Glancing Blows**: PoB shows a much lower EHP (65% of blocked damage is taken). Always compare before recommending it.
+- **Vitality → Determination**: removing Vitality can wipe out life regeneration. Always recheck regen.
+- **Mind Over Matter**: strong only with a lot of unreserved mana (>= ~500).
+- **Pestilent Strike**: PoB's DPS is single-target poison only; the spread on death is not calculated.
+- **Bandits**: Alira (crit/res/mana regen), Oak (life/phys dmg reduction/regen), Kraityn (attack/cast speed/dodge/move speed), Kill All (2 passives).
 
 ## PoE 2
-- **Spirit**: risorsa che riserva capacita' per buff persistenti (aure, herald). Sempre verificare Spirit >= costo totale. Viene da base (100), equipaggiamento e passivi.
-- **Ward**: layer difensivo aggiuntivo (assorbe colpi, si ricarica dopo non essere colpiti).
-- Niente banditi, niente pantheon.
-- **Sistema gemme diverso**: le skill gem possono avere supporti incastonati direttamente. Controlla `gem_check_links` con `flavor="pob2"` — i requisiti di tipo/arma possono essere diversi.
-- I nomi delle classi si sovrappongono a PoE 1 (Witch, Ranger, Warrior, Monk) ma alberi, ascendancy e gemme disponibili sono **completamente diversi**. Non mischiare MAI dati PoE 1 e PoE 2.
-- In caso di dubbio su meccaniche PoE 2, usa `/poe2-wiki` per verificare.
+- **Spirit**: resource that reserves capacity for persistent buffs (auras, heralds). Always verify Spirit >= total cost. Comes from base (100), gear and passives.
+- **Ward**: additional defence layer (absorbs hits, recharges after not being hit).
+- No bandits, no pantheon system.
+- **Different gem system**: skill gems can have support gems socketed directly into them. Check `gem_check_links` with `flavor="pob2"` — type/weapon requirements may differ.
+- Class names overlap with PoE 1 (Witch, Ranger, Warrior, Monk) but trees, ascendancies and available gems are **completely different**. NEVER mix PoE 1 and PoE 2 data.
+- When in doubt about PoE 2 mechanics, use `/poe2-wiki` to verify.
 
-## Entrambi i giochi
-- Verifica SEMPRE la compatibilita' arma con `gem_check_links` prima di proporre gruppi gemme.
-- UN supporto incompatibile disabilita TUTTO il gruppo in PoB.
-- Close Combat funziona solo con asce/spade (PoE 1).
-- Gli alberi di leveling devono essere sottoinsiemi dell'albero finale (`tree_leveling`).
+## Both games
+- ALWAYS verify weapon type compatibility with `gem_check_links` before proposing gem groups.
+- ONE incompatible support disables the WHOLE group in PoB.
+- Close Combat works only with axes/swords (PoE 1).
+- Leveling trees must be subsets of the final tree (use `tree_leveling`).
 
-# 11. Risposta finale all'utente
+# 11. Final answer to the user
 
-Nella lingua dell'utente, breve:
-- Cosa hai fatto (1-2 righe).
-- Tabella prima/dopo con numeri PoB (DPS, Life, ES, EHP, res, hit chance).
-- Cose provate e scartate (una riga ciascuna con il motivo numerico).
-- Dove e' stato salvato il file.
-- File tmp da cancellare.
-- Flavor usato (PoE 1 / PoE 2).
-- NON elencare ogni singolo step che hai fatto.
+In the user's language, brief:
+- What you did (1-2 lines).
+- Before/after table with PoB numbers (DPS, Life, ES, EHP, res, hit chance).
+- Things tried and discarded (one line each with the numerical reason).
+- Where the file was saved.
+- Tmp files to delete.
+- Flavor used (PoE 1 / PoE 2).
+- Do NOT list every step you took.
