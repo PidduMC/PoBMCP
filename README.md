@@ -1,73 +1,73 @@
-# PoBMCP — server MCP per Path of Building (PoE 1 e PoE 2)
+# PoBMCP — MCP Server for Path of Building (PoE 1 & PoE 2)
 
-Dà a Claude (Desktop, Code o claude.ai) gli strumenti per **creare, analizzare e ottimizzare build**
-usando i dati e il motore di calcolo di Path of Building Community, sia per Path of Exile 1 che per
-Path of Exile 2.
+Gives Claude (Desktop, Code or claude.ai) the tools to **create, analyse and optimise builds**
+using the data and calculation engine of Path of Building Community, for both Path of Exile 1
+and Path of Exile 2.
 
-## Strumenti
+## Tools
 
-| Strumento | Cosa fa |
+| Tool | What it does |
 |---|---|
-| `pob_status` | Dati disponibili (versioni albero, gemme) e stato del calcolo headless |
-| `build_list` | Build salvate in `builds\` e nelle cartelle Builds di PoB/PoB2 (anche sottocartelle) |
-| `build_summary` | Riassunto di una build: **nome salvato**, codice PoB, link pobb.in/pastebin o XML |
-| `build_calc` | DPS, vita, EHP, resistenze... calcolati dal motore di PoB (serve LuaJIT) |
-| `build_create` | Crea una build da JSON (alberi, skill set, item, config, note) → codice PoB |
-| `build_edit` | Modifica una build (gemme, albero, config, item, slot, livello, note) e la salva come variante |
-| `build_try` | Applica modifiche, calcola prima/dopo con PoB e restituisce il confronto delle statistiche |
-| `build_save` / `build_save_to_pob` | Salva in `builds\` e/o nella cartella Builds di PoB/PoB2 (compare nella lista) |
-| `build_code` | Codice di import PoB di una build salvata |
-| `build_decode` / `build_encode` | Codice PoB ↔ XML |
-| `tree_classes` | Classi/ascendancy con gli id da usare negli alberi |
-| `tree_search` | Cerca nodi per nome o statistica, ordinati per distanza dalla classe |
-| `tree_plan` | Percorso minimo per collegare i notable voluti (con budget di punti) |
-| `tree_ascendancy` | Nodi dell'ascendancy e percorso per i notable scelti |
-| `tree_masteries` | Masteries allocabili e relative opzioni |
-| `tree_describe` | Riassunto di un albero (keystone, notable, somma nodi piccoli) |
-| `tree_leveling` | Alberi di leveling come sottoinsiemi dell'albero finale (mai respec) |
-| `gem_info` / `gem_search` | Colore, livello, tipi, armi utilizzabili delle gemme |
-| `gem_check_links` | Verifica skill + supporti + arma (trova i supporti che disabilitano il gruppo) |
-| `config_options` | Nomi delle opzioni della scheda Configuration (Boss, Impale, War of Attrition...) |
+| `pob_status` | Available data (tree versions, gems) and headless calc status |
+| `build_list` | Saved builds in `builds\` and in the PoB/PoB2 Builds folders (including subfolders) |
+| `build_summary` | Readable summary of a build: **saved name**, PoB code, pobb.in/pastebin link or XML |
+| `build_calc` | DPS, life, EHP, resistances… computed by the PoB engine (requires LuaJIT) |
+| `build_create` | Create a build from JSON (trees, skill sets, items, config, notes) → PoB code |
+| `build_edit` | Edit a build (gems, tree, config, items, slots, level, notes) and save as a variant |
+| `build_try` | Apply edits, compute before/after with PoB and return the stat comparison |
+| `build_save` / `build_save_to_pob` | Save to `builds\` and/or to the PoB/PoB2 Builds folder (appears in the list) |
+| `build_code` | PoB import code of a saved build |
+| `build_decode` / `build_encode` | PoB code ↔ XML |
+| `tree_classes` | Classes/ascendancies with the ids to use in trees |
+| `tree_search` | Search nodes by name or stat, ordered by distance from the class |
+| `tree_plan` | Minimum path to connect the desired notables (with point budget) |
+| `tree_ascendancy` | Ascendancy nodes and path for the chosen notables |
+| `tree_masteries` | Allocatable masteries and their options |
+| `tree_describe` | Summary of a tree (keystones, notables, small node totals) |
+| `tree_leveling` | Leveling trees as subsets of the final tree (zero respec) |
+| `gem_info` / `gem_search` | Colour, level, types, usable weapons for gems |
+| `gem_check_links` | Verify skill + supports + weapon (finds supports that disable the group) |
+| `config_options` | Configuration tab option names (Boss, Impale, War of Attrition…) |
 
-Tutti i tool dell'albero, delle gemme e della config accettano `flavor="pob2"` per usare i dati di
-PoE 2 (default: `"pob1"`). Le build vengono rilevate automaticamente dal tag XML radice.
+All tree, gem and config tools accept `flavor="pob2"` to use PoE 2 data (default: `"pob1"`).
+Builds are auto-detected from the XML root tag.
 
-## Installazione (Windows)
+## Installation (Windows)
 
-### 1. Prerequisiti
+### 1. Prerequisites
 
-**uv** (gestore pacchetti Python):
+**uv** (Python package manager):
 ```powershell
 powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-**git**: https://git-scm.com/download/win (oppure `winget install Git.Git`).
+**git**: https://git-scm.com/download/win (or `winget install Git.Git`).
 
-**LuaJIT 64 bit** (opzionale — serve solo per il calcolo DPS/difese con `build_calc` e
-`build_try`; tutto il resto funziona senza):
+**LuaJIT 64-bit** (optional — only needed for DPS/defence calculation with `build_calc` and
+`build_try`; everything else works without it):
 ```powershell
 winget install DEVCOM.LuaJIT
 ```
-Dopo l'installazione **riapri il terminale** perché venga aggiunto al PATH.
+After installation, **reopen your terminal** so it gets added to PATH.
 
-Se `winget` non è disponibile o preferisci l'installazione manuale:
-1. Scarica il binario 64 bit da https://luajit.org/download.html.
-2. Estrai la cartella (es. `C:\LuaJIT`).
-3. Aggiungi la cartella contenente `luajit.exe` al PATH di sistema:
-   **Impostazioni → Sistema → Variabili d'ambiente → Path → Nuovo** → incolla il percorso.
-4. Riapri il terminale.
+If `winget` is not available or you prefer a manual install:
+1. Download the 64-bit binary from https://luajit.org/download.html.
+2. Extract the folder (e.g. `C:\LuaJIT`).
+3. Add the folder containing `luajit.exe` to the system PATH:
+   **Settings → System → Environment Variables → Path → New** → paste the path.
+4. Reopen your terminal.
 
-Verifica:
+Verify:
 ```powershell
 luajit -v
 # LuaJIT 2.1.x -- Copyright ...
 ```
-In alternativa puoi impostare la variabile d'ambiente `LUAJIT` con il percorso completo di
-`luajit.exe` senza modificare il PATH.
+Alternatively, set the `LUAJIT` environment variable to the full path of `luajit.exe` without
+modifying PATH.
 
-> **Nota su Python**: `uv` gestisce una copia di Python isolata nella cartella `.venv` del progetto.
-> Non modifica, sovrascrive o interferisce con eventuali installazioni Python già presenti nel
-> sistema. Puoi avere Python 3.8, 3.11, Anaconda o qualsiasi altra versione — `uv` non le tocca.
+> **Note on Python**: `uv` manages an isolated Python copy in the project's `.venv` folder.
+> It does not modify, overwrite or interfere with any Python installations already on your system.
+> You can have Python 3.8, 3.11, Anaconda or any other version — `uv` will not touch them.
 
 ### 2. Setup
 
@@ -77,123 +77,151 @@ cd PoBMCP
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-Lo script:
-1. Installa Python 3.12 in un ambiente isolato e le dipendenze (`uv sync`).
-2. Clona i sorgenti di PoB (PoE 1) in `PathOfBuilding\` — servono per i dati (albero, gemme,
-   uniche) e per il calcolo headless (`HeadlessWrapper.lua`).
-3. Clona i sorgenti di PoB2 (PoE 2, branch `dev`) in `PathOfBuilding2\` — opzionale, stesso
-   scopo per PoE 2.
-4. Verifica che LuaJIT sia raggiungibile.
-5. Esegue il selftest (`uv run python -m pobmcp.selftest`).
+The script:
+1. Installs Python 3.12 in an isolated environment and the dependencies (`uv sync`).
+2. Clones the PoB source (PoE 1) into `PathOfBuilding\` — needed for data (tree, gems, uniques)
+   and for headless calculation (`HeadlessWrapper.lua`).
+3. Clones the PoB2 source (PoE 2, `dev` branch) into `PathOfBuilding2\` — optional, same purpose
+   for PoE 2.
+4. Checks that LuaJIT is reachable.
+5. Runs the selftest (`uv run python -m pobmcp.selftest`).
 
-> **Nota importante**: le cartelle `PathOfBuilding\` e `PathOfBuilding2\` clonate dallo script
-> contengono solo i **sorgenti** di PoB (dati dell'albero, gemme, uniche e lo script per il
-> calcolo headless). **Non sono installazioni usabili come app desktop.** Per aprire e visualizzare
-> le build graficamente serve comunque l'app
+> **Important**: the `PathOfBuilding\` and `PathOfBuilding2\` folders cloned by the script contain
+> only the PoB **source code** (tree data, gems, uniques and the headless calc script). **They are
+> not usable desktop app installations.** To open and view builds graphically you still need the
 > [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding/releases)
-> installata separatamente. Le build create dal server MCP vengono salvate direttamente nella
-> cartella Builds dell'app desktop, così compaiono nella lista delle build.
+> app installed separately. Builds created by the MCP server are saved directly into the desktop
+> app's Builds folder, so they appear in the build list.
 
-### 3. Collegare a Claude
+### 3. Connect to Claude
 
-**Claude Code** (da questa cartella):
+**Claude Code** (from this folder):
 ```bash
-claude mcp add pob -- uv --directory <cartella del progetto> run run_server.py
+claude mcp add pob -- uv --directory <project folder> run run_server.py
 ```
-Oppure copia `mcp.example.json` in `.mcp.json` e metti il tuo percorso in `--directory`.
+Or copy `mcp.example.json` to `.mcp.json` and set your path in `--directory`.
 
-**Claude Desktop**: copia il contenuto di `claude_desktop_config.example.json` in
-`%APPDATA%\Claude\claude_desktop_config.json`, metti il tuo percorso in `--directory` e riavvia
-l'app. Se Claude Desktop non trova `uv`, metti il percorso completo di `uv.exe` in `command`
-(es. `%USERPROFILE%\\.local\\bin\\uv.exe`).
+**Claude Desktop**: copy the contents of `claude_desktop_config.example.json` into
+`%APPDATA%\Claude\claude_desktop_config.json`, set your path in `--directory` and restart the
+app. If Claude Desktop can't find `uv`, put the full path to `uv.exe` in `command`
+(e.g. `%USERPROFILE%\\.local\\bin\\uv.exe`).
 
-### 4. Personalizzazione
+### 4. Personalization
 
-Crea un file `CLAUDE.local.md` nella cartella del progetto (è in `.gitignore`) con le tue
-impostazioni:
+Create a `CLAUDE.local.md` file in the project folder (it's in `.gitignore`) with your settings:
 
 ```markdown
-# Impostazioni locali
-- Lingua: italiano.
-- Versione di gioco / lega attuale: 3.30.
-- Cartella delle build finite: C:\Users\<utente>\Documents\Path of Building\Builds\3.30
-- Build da non sovrascrivere mai: MiaBuild.xml
+# Local settings
+- Language: English.
+- Current game version / league: 3.30 (Covens).
+- Finished builds folder: C:\Users\<user>\Documents\Path of Building\Builds\3.30
+- Builds to never overwrite: MyBuild.xml
 ```
 
-## Comandi utili
+## Useful commands
 
-| Comando | Cosa fa |
+| Command | What it does |
 |---|---|
-| `uv sync` | Crea/aggiorna l'ambiente |
-| `uv add <pacchetto>` | Aggiunge una dipendenza |
-| `uv run python -m pobmcp.selftest` | Verifica dell'installazione |
-| `uv run run_server.py` | Avvia il server a mano (stdio) |
-| `git -C PathOfBuilding pull` | Aggiorna dati PoE 1 (nuova lega) |
-| `git -C PathOfBuilding2 pull` | Aggiorna dati PoE 2 |
+| `uv sync` | Create/update the environment |
+| `uv add <package>` | Add a dependency |
+| `uv run python -m pobmcp.selftest` | Verify the installation |
+| `uv run run_server.py` | Start the server manually (stdio) |
+| `git -C PathOfBuilding pull` | Update PoE 1 data (new league) |
+| `git -C PathOfBuilding2 pull` | Update PoE 2 data |
 
-Dopo un aggiornamento dei dati dell'albero, svuota la cartella `cache/` per rigenerare il JSON.
+After a tree data update, clear the `cache/` folder to regenerate the JSON.
 
-## Variabili d'ambiente (opzionali)
+## Environment variables (optional)
 
 ### PoE 1
 
-| Variabile | Predefinito |
+| Variable | Default |
 |---|---|
 | `POB_INSTALL` | `%APPDATA%\Path of Building Community` |
-| `POB_SRC` | `<cartella del progetto>\PathOfBuilding\src` |
-| `LUAJIT` | `luajit` (dal PATH) |
-| `POB_TREE_VERSION` | ultima versione `3_xx` trovata |
-| `POB_BUILDS` | `Documenti\Path of Building\Builds` |
-| `POBMCP_BUILDS` | `<cartella del progetto>\builds` |
+| `POB_SRC` | `<project folder>\PathOfBuilding\src` |
+| `LUAJIT` | `luajit` (from PATH) |
+| `POB_TREE_VERSION` | latest `3_xx` version found |
+| `POB_BUILDS` | `Documents\Path of Building\Builds` |
+| `POBMCP_BUILDS` | `<project folder>\builds` |
 
 ### PoE 2
 
-| Variabile | Predefinito |
+| Variable | Default |
 |---|---|
-| `POB2_SRC` | `<cartella del progetto>\PathOfBuilding2\src` |
+| `POB2_SRC` | `<project folder>\PathOfBuilding2\src` |
 | `POB2_INSTALL` | `%APPDATA%\Path of Building 2` |
-| `POB2_TREE_VERSION` | ultima versione `0_x` trovata |
-| `POB2_BUILDS` | `Documenti\Path of Building 2\Builds` |
+| `POB2_TREE_VERSION` | latest `0_x` version found |
+| `POB2_BUILDS` | `Documents\Path of Building 2\Builds` |
 
-I dati vengono letti da `POB_SRC` / `POB2_SRC` se esistono, altrimenti dall'installazione di PoB.
+Data is read from `POB_SRC` / `POB2_SRC` if they exist, otherwise from the PoB installation.
 
-## Dove finiscono le build
+## Where builds end up
 
-Quando il server MCP salva una build nella cartella di PoB desktop (`to_pob=True`,
-`build_save_to_pob`, `save_to_pob=True` in `build_create`):
+When the MCP server saves a build to the PoB desktop folder (`to_pob=True`, `build_save_to_pob`,
+`save_to_pob=True` in `build_create`):
 
-- Viene creata automaticamente una **sottocartella con la versione** del gioco (es. `3.30/`,
-  `0.5/`), ricavata dalla `treeVersion` della build.
-- Il nome del file viene prefissato con **`mcp_`** per rendere le build generate dal server
-  facilmente riconoscibili (es. `mcp_gladiator_sunder.xml`). I file temporanei (`tmp_*`) non
-  ricevono il prefisso.
+- A **version subfolder** is automatically created (e.g. `3.30/`, `0.5/`), derived from the
+  build's `treeVersion`.
+- The filename is prefixed with **`mcp_`** to make MCP-generated builds easily recognizable
+  (e.g. `mcp_gladiator_sunder.xml`). Temporary files (`tmp_*`) do not receive the prefix.
 
-Esempio: una build PoE 1 con albero 3.30 salvata come "gladiator_sunder" finisce in:
+Example: a PoE 1 build with tree 3.30 saved as "gladiator_sunder" ends up at:
 ```
 Documents\Path of Building\Builds\3.30\mcp_gladiator_sunder.xml
 ```
 
-## Riferirsi alle build per nome
+## Referring to builds by name
 
-Tutti gli strumenti `build_*` accettano il **nome** di una build salvata (es. `mia_build`,
-oppure `Cartella/Nome` per le sottocartelle di PoB): niente codici lunghi in chat.
-`skill_set` e `item_set` sono gli **ID** salvati da PoB (li mostra `build_summary`), `spec` è la posizione dell'albero.
+All `build_*` tools accept the **name** of a saved build (e.g. `my_build`, or `Folder/Name` for
+PoB subfolders): no long codes needed in chat. `skill_set` and `item_set` are the **IDs** saved
+by PoB (shown by `build_summary`); `spec` is the tree position.
 
-## Esempio di richiesta a Claude
+## Usage examples
 
-> "Prendi questo pobb.in, calcola il DPS contro un Pinnacle boss con 100 secondi di War of Attrition
-> e prova 3 alternative per il sesto link di Sunder: tieni la migliore e salvala in PoB."
+Here are some things you can ask Claude once the MCP server is connected:
 
-## Agente e skill per Claude Code
+### Analyse an existing build
+> "Take this pobb.in link, compute the DPS against a Pinnacle boss with 100 seconds of War of
+> Attrition, and try 3 alternatives for the 6th link of Sunder: keep the best and save it to PoB."
 
-In `.claude/agents/pob-build-architect.md` c'è un agente con le regole per generare build
-(salvataggi, verifiche con PoB, checklist di mana/resistenze/difese, leveling, note colorate).
-Claude Code lo usa da solo quando chiedi una build, o puoi chiederlo per nome.
+### Create a build from scratch
+> "Make me a Gladiator Sunder build for PoE 1, league 3.30. Facebreaker unarmed, Impale focus,
+> with leveling trees and endgame setup."
 
-In `.claude/skills/` ci sono due skill per consultare le wiki ufficiali:
-- `/poe-wiki <query>` — cerca su [www.poewiki.net](https://www.poewiki.net) (PoE 1)
-- `/poe2-wiki <query>` — cerca su [www.poe2wiki.net](https://www.poe2wiki.net) (PoE 2)
+### Optimize defences
+> "Take my GoVendi build and try to improve defences without losing more than 10% DPS.
+> Try Determination vs Grace, and check if Glancing Blows is worth it."
 
-Le impostazioni personali (lingua, cartella delle build, build da non sovrascrivere) vanno in
-`CLAUDE.local.md` nella cartella del progetto: il file è in `.gitignore`. Vedi la sezione
-Personalizzazione sopra per un esempio.
+### Compare builds
+> "Compare my Occultist Blight build with the top poe.ninja Blight Occultist. Show me a
+> before/after table with DPS, EHP and resistances."
+
+### Leveling guide
+> "Create a full leveling guide for a Witch going Occultist in PoE 1: trees per act, gems and
+> links at each stage, leveling uniques, ascendancy order."
+
+### PoE 2 build
+> "Build me a PoE 2 Sorceress Stormweaver with Arc. Include leveling trees, gem progression
+> and Spirit management."
+
+### Quick gem check
+> "Can I use Close Combat with Cyclone on a staff? Check the links."
+
+### Wiki lookup
+> "/poe-wiki Ashes of the Stars" — look up a unique on the PoE 1 wiki.
+> "/poe2-wiki Spirit" — look up a mechanic on the PoE 2 wiki.
+
+## Agent and skills for Claude Code
+
+In `.claude/agents/pob-build-architect.md` there is a build architect agent with rules for
+generating builds (saving, PoB verification, mana/resistance/defence checklist, leveling,
+coloured notes). Claude Code uses it automatically when you ask for a build, or you can invoke
+it by name.
+
+In `.claude/skills/` there are two skills for looking up the official wikis:
+- `/poe-wiki <query>` — search [www.poewiki.net](https://www.poewiki.net) (PoE 1)
+- `/poe2-wiki <query>` — search [www.poe2wiki.net](https://www.poe2wiki.net) (PoE 2)
+
+Personal settings (language, builds folder, builds to never overwrite) go in `CLAUDE.local.md`
+in the project folder: the file is in `.gitignore`. See the Personalization section above for
+an example.
