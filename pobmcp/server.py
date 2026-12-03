@@ -111,14 +111,24 @@ def build_create(spec_json: str, save_name: str | None = None, save_to_pob: bool
     """Crea una build da JSON e restituisce il codice PoB.
     Per PoE 2 aggiungere "flavor":"pob2" nel JSON (default: pob1). Il tag radice sara' <PathOfBuilding2>.
     Formato: {"flavor":"pob1", "class":"Duelist","ascendancy":"Gladiator","level":90,"bandit":"None",
-      "tree_specs":[{"title":..,"tree_version":"3_29","class_id":4,"ascend_class_id":2,"nodes":[..],"masteries":{"12169":32255}}],
-      "skill_sets":[{"title":..,"groups":[{"label":..,"slot":"Body Armour","main":true,"gems":["Sunder",{"name":"Impale","level":20,"quality":20}]}]}],
+      "tree_specs":[{"title":..,"tree_version":"3_29","class_id":4,"ascend_class_id":2,"nodes":[..],"masteries":{"12169":32255},
+        "attributes":{"default":"int","str":[9485],"dex":[11672]}}],
+      "skill_sets":[{"title":..,"groups":[{"label":..,"slot":"Body Armour","main":true,
+        "gems":["Sunder",{"name":"Impale","level":20,"quality":20},{"name":"Essence Drain","stat_set":2}]}]}],
       "items":["Rarity: UNIQUE\\nFacebreaker\\nStrapped Mitts\\n..."], "item_sets":[{"title":..,"slots":{"Gloves":1}}],
       "config":{"enemyIsBoss":"Pinnacle"}, "notes":"...", "active_spec":1, "active_skill_set":1, "active_item_set":1}
     I nodi degli alberi vanno ottenuti con tree_plan / tree_ascendancy (includere i nodi dell'ascendancy e delle masteries).
+    "attributes" (PoE 2 only): assigns "+5 to any Attribute" nodes. "default" = str/dex/int for unassigned, explicit lists override.
+    "stat_set" (PoE 2 gems): 1-based stat set index (e.g. Essence Drain stat_set=2 for Damage over Time).
     save_to_pob=True salva l'XML nella cartella Builds di PoB, cosi' compare nella lista delle build."""
     spec = json.loads(spec_json)
-    xml = B.build_xml(spec)
+    flavor = Flavor(spec.get("flavor", "pob1"))
+    tree = None
+    try:
+        tree = get_tree(flavor=flavor)
+    except Exception:
+        pass
+    xml = B.build_xml(spec, tree=tree)
     res = {"code": codec.encode(xml), "flavor": detect_xml(xml).value}
     if save_name:
         res.update(store.save(xml, save_name, save_to_pob))
@@ -154,11 +164,20 @@ def build_code(source: str) -> str:
 @mcp.tool()
 def build_edit(source: str, edits_json: str, save_as: str | None = None, to_pob: bool = False) -> dict:
     """Applica modifiche a una build e (se save_as) la salva. Operazioni (lista JSON):
-    set_gems {skill_set, group (posizione o etichetta), gems: nomi o {name, level, quality, part}}, add_group, remove_group,
-    set_tree {spec, nodes, masteries}, edit_tree {spec, add, remove, add_masteries, remove_masteries},
+    set_gems {skill_set, group (posizione o etichetta), gems: nomi o {name, level, quality, part, stat_set}}, add_group, remove_group,
+    set_tree {spec, nodes, masteries, attributes}, edit_tree {spec, add, remove, add_masteries, remove_masteries, attributes},
     set_config {values}, set_item {id?, text}, equip {item_set, slot, item_id}, set_level, set_active, set_notes.
-    skill_set/item_set sono ID; spec e' la posizione dell'albero."""
-    xml, log = B.apply_edits(_xml_from(source), json.loads(edits_json))
+    skill_set/item_set sono ID; spec e' la posizione dell'albero.
+    "attributes" (PoE 2): {"default":"int","str":[ids],"dex":[ids]} for +5 any Attribute nodes.
+    "stat_set" (PoE 2 gems): 1-based index for multi-stat-set gems."""
+    source_xml = _xml_from(source)
+    flavor = detect_xml(source_xml)
+    tree = None
+    try:
+        tree = get_tree(flavor=flavor)
+    except Exception:
+        pass
+    xml, log = B.apply_edits(source_xml, json.loads(edits_json), tree=tree)
     res = {"changes": log}
     if save_as:
         res.update(store.save(xml, save_as, to_pob))
@@ -177,7 +196,13 @@ def build_try(source: str, edits_json: str, spec: int | None = None, skill_set: 
     base = _xml_from(source)
     if any(v is not None for v in (spec, skill_set, item_set, main_group)):
         base = B.set_active(base, spec, skill_set, item_set, main_group)
-    new, log = B.apply_edits(base, json.loads(edits_json))
+    flavor = detect_xml(base)
+    tree = None
+    try:
+        tree = get_tree(flavor=flavor)
+    except Exception:
+        pass
+    new, log = B.apply_edits(base, json.loads(edits_json), tree=tree)
     a, b = C.calc(base), C.calc(new)
     if "error" in a or "error" in b:
         return {"changes": log, "base": a, "new": b}

@@ -50,6 +50,24 @@ def type_expr_match(expr: list[str], types: set[str]) -> bool:
 # PoB2 ha i file delle skill divisi per attributo (act_str.lua, sup_dex.lua, ecc.)
 # ma il formato interno e' lo stesso: skills["X"] = { ... }
 # La regex _block_re funziona anche quando i file sono funzioni che popolano la tabella skills.
+_stat_set_label_re = re.compile(r'\[(\d+)\]\s*=\s*\{[^}]*?label\s*=\s*"([^"]+)"')
+
+
+def _stat_set_labels(body: str) -> list[str] | None:
+    """Extract stat set labels from a skill's statSets block."""
+    idx = body.find("\n\tstatSets = {")
+    if idx < 0:
+        return None
+    subset = body[idx:]
+    labels = []
+    for m in _stat_set_label_re.finditer(subset):
+        i, label = int(m.group(1)), m.group(2)
+        while len(labels) < i:
+            labels.append(None)
+        labels[i - 1] = label
+    return labels if len(labels) > 1 else None
+
+
 _SKIP_STEMS = {"minion", "spectre"}
 
 
@@ -85,6 +103,7 @@ class GemDB:
                     "add_skill_types": _types(body, r"\n\taddSkillTypes"),
                     "exclude_skill_types": _types(body, r"\n\texcludeSkillTypes"),
                     "description": (re.search(r'\n\tdescription = "([^"]*)"', body) or [None, None])[1],
+                    "stat_sets": _stat_set_labels(body),
                 }
 
     def find(self, name: str) -> dict | None:

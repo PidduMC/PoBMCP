@@ -48,6 +48,7 @@ class Tree:
         self.asc_start = {n["ascendancyName"]: nid for nid, n in self.N.items()
                           if n.get("isAscendancyStart") and n.get("ascendancyName")}
         self.points = self.data.get("points", {})
+        self._attr_nodes: set[int] | None = None
 
     def _build_class_start(self) -> dict[int, int]:
         """Mappa classIndex -> nodeId del nodo di partenza.
@@ -112,6 +113,12 @@ class Tree:
         return data
 
     # ---------- utilita' ----------
+    def attribute_nodes(self) -> set[int]:
+        """Node ids with isAttribute (PoE 2 '+5 to any Attribute' nodes)."""
+        if self._attr_nodes is None:
+            self._attr_nodes = {nid for nid, n in self.N.items() if n.get("isAttribute")}
+        return self._attr_nodes
+
     def class_index(self, class_name: str) -> int:
         for cid, c in self.classes.items():
             if c["name"].lower() == class_name.lower():
